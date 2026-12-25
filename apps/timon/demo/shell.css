@@ -1,0 +1,32 @@
+/* Theme tokens of Timon 0.1.17 (default palette): dark on :root, light on .light. */
+:root {
+  color-scheme: dark;
+  --surface-0: 220 12% 11%; --surface-1: 220 10% 13.5%; --surface-2: 220 9% 16.5%; --surface-3: 220 9% 18.5%; --surface-4: 220 8% 22.5%;
+  --background: var(--surface-0); --foreground: 0 0% 92%; --card: var(--surface-1); --card-foreground: 0 0% 92%;
+  --popover: var(--surface-3); --popover-foreground: 0 0% 92%; --primary: 13 67% 63%; --primary-foreground: 0 0% 8%;
+  --secondary: var(--surface-4); --secondary-foreground: 0 0% 92%; --muted: var(--surface-2); --muted-foreground: 220 8% 70%;
+  --accent: var(--primary); --accent-foreground: 0 0% 8%; --destructive: 0 64% 68%; --destructive-foreground: 0 0% 98%;
+  --border: 220 8% 24%; --input: 220 8% 24%; --ring: var(--primary); --radius: 0.5rem; --success: 128 49% 66%; --warning: 34 67% 63%;
+  --chrome: 220 12% 3.5%;
+}
+.light {
+  color-scheme: light;
+  --surface-0: 220 14% 97%; --surface-1: 0 0% 100%; --surface-2: 220 12% 94%; --surface-3: 0 0% 100%; --surface-4: 220 11% 91%;
+  --foreground: 0 0% 9%; --card-foreground: 0 0% 9%; --popover-foreground: 0 0% 9%; --primary: 11 58% 52%; --primary-foreground: 0 0% 100%;
+  --secondary-foreground: 0 0% 9%; --muted-foreground: 220 8% 40%; --accent-foreground: 0 0% 100%; --destructive: 4 62% 45%;
+  --destructive-foreground: 0 0% 100%; --border: 220 10% 83%; --input: 220 10% 83%; --success: 144 50% 36%; --warning: 39 100% 32%;
+  --chrome: 220 12% 89%;
+}
+body { margin: 0; background: hsl(var(--chrome)); color: hsl(var(--foreground)); font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif; }
+.demo-app { display: flex; height: 100vh; }
+.demo-app > nav { width: 150px; padding: 16px 10px; display: grid; gap: 4px; align-content: start; }
+.demo-nav { display: flex; align-items: center; gap: 8px; padding: 7px 10px; color: inherit; font-size: 14px; text-decoration: none; }
+.demo-icon { width: 16px; height: 16px; }
+.demo-page { flex: 1; min-width: 0; margin: 8px 8px 8px 0; overflow: auto; border-radius: 16px; background: hsl(var(--background)); }
+.demo-dialog { max-width: 420px; padding: 22px; border: 1px solid hsl(var(--border)); border-radius: 14px; background: hsl(var(--popover)); color: inherit; }
+.demo-dialog::backdrop { background: hsl(0 0% 0% / .5); }
+.demo-dialog h2 { margin: 0 0 8px; font-size: 17px; }
+.demo-dialog p { margin: 0 0 18px; font-size: 14px; }
+.demo-dialog div { display: flex; justify-content: flex-end; gap: 8px; }
+.demo-dialog button { padding: 7px 14px; border: 1px solid hsl(var(--border)); border-radius: 8px; background: hsl(var(--card)); color: inherit; font: inherit; font-size: 14px; }
+.demo-dialog button:last-child { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }

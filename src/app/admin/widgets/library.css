@@ -1,0 +1,240 @@
+/* Bibliothèque de widgets (liste, fiche, import). Chargée par admin.css dans la couche « trameforms » :
+   jetons de l'admin seulement, aucune couleur en dur. */
+
+/* Replis : l'aperçu d'un champ dans la boîte de réglages du constructeur est hors de .tf-admin. */
+.tf-widget-note,
+.tf-widget-warning {
+  padding: var(--tk-space-2, 0.5rem) var(--tk-space-3, 0.75rem);
+  margin: 0 0 var(--tk-space-3, 0.75rem);
+  font-size: var(--tk-xs, 0.8125rem);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--muted);
+}
+.tf-widget-warning {
+  border-color: var(--warning);
+  background: var(--warning-soft);
+  color: var(--warning-text);
+}
+
+/* Onglets : sur une ligne qui défile plutôt que quatre lignes sur un téléphone. */
+.tf-widget-tabs {
+  display: flex;
+  gap: var(--tk-space-3);
+  margin-bottom: var(--tk-space-3);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.tf-widget-tabs .tf-editor-tab {
+  flex: none;
+  white-space: nowrap;
+}
+.tf-widget-tabs .tf-editor-tab:focus-visible {
+  outline-offset: -2px;
+}
+.tf-widget-tab-count,
+.tf-widget-category span {
+  color: var(--muted-foreground);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.tf-widget-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--tk-space-2) var(--tk-space-3);
+  margin-bottom: var(--tk-space-3);
+}
+.tf-widget-filters .tf-field {
+  flex: 0 1 26rem;
+  min-width: min(100%, 14rem);
+  margin: 0;
+}
+
+.tf-widget-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tk-space-2);
+  margin-bottom: var(--tk-space-4);
+}
+.tf-widget-category {
+  min-height: 2.25rem;
+  padding: 0 var(--tk-space-3);
+  font: inherit;
+  font-size: var(--tk-xs);
+  color: var(--foreground);
+  background: var(--card);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-chip);
+  cursor: pointer;
+}
+.tf-widget-category:hover {
+  background: var(--muted);
+}
+.tf-widget-category[aria-pressed="true"] {
+  font-weight: 600;
+  color: var(--accent-text);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.tf-widget-category[aria-pressed="true"] span {
+  color: inherit;
+}
+
+.tf-widget-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: var(--tk-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Le lien du nom couvre toute la carte. */
+.tf-widget-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-space-2);
+  padding: var(--tk-space-3);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+.tf-widget-card:hover {
+  border-color: var(--border-strong);
+}
+.tf-widget-card h2 {
+  margin: 0;
+  font-size: 1.0625rem;
+  overflow-wrap: anywhere;
+}
+.tf-widget-card h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+.tf-widget-card h2 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.tf-widget-card:focus-within {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.tf-widget-card h2 a:focus-visible {
+  outline: none;
+}
+.tf-widget-summary {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--tk-xs);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.tf-widget-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tk-space-1) var(--tk-space-2);
+  margin: auto 0 0;
+  overflow-wrap: anywhere;
+}
+.tf-widget-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--accent-text);
+  background: var(--accent-soft);
+  border-radius: var(--radius-sm);
+}
+
+/* Icône, nom et description côte à côte (tête de fiche, résumé d'import). */
+.tf-widget-title {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--tk-space-3);
+  flex-wrap: nowrap;
+}
+.tf-widget-title > div {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tf-widget-title p {
+  margin: 0;
+}
+
+.tf-widget-list {
+  margin: 0 0 var(--tk-space-3);
+  padding: 0;
+  list-style: none;
+}
+.tf-widget-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tk-space-2);
+  padding: var(--tk-space-2) 0;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.tf-widget-access ul {
+  margin: 0 0 var(--tk-space-2);
+  padding-left: 1.25rem;
+}
+.tf-widget-access p {
+  margin: 0 0 var(--tk-space-1);
+  overflow-wrap: anywhere;
+}
+
+/* Dépôt du fichier d'un widget. */
+.tf-widget-drop {
+  padding: var(--tk-space-3);
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+}
+.tf-widget-drop[data-dragging="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.tf-widget-drop label {
+  display: block;
+  margin-bottom: var(--tk-space-1);
+  font-size: var(--tk-xs);
+  font-weight: 600;
+}
+.tf-widget-drop .tf-help {
+  margin: var(--tk-space-2) 0 0;
+  font-size: var(--tk-xs);
+  color: var(--muted-foreground);
+}
+.tf-widget-step:focus {
+  outline: none;
+}
+.tf-widget-subtitle {
+  margin: var(--tk-space-3) 0 var(--tk-space-1);
+  font-size: 1rem;
+}
+.tf-widget-step .tf-deflist {
+  margin: var(--tk-space-3) 0;
+}
+.tf-widget-showcase-row {
+  display: contents;
+}
+.tf-widget-screenshot {
+  display: block;
+  max-width: min(30rem, 100%);
+  max-height: 24rem;
+  margin: var(--tk-space-3) 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}

@@ -1,0 +1,332 @@
+/* Classes « cn-* » des composants shadcn/ui (voie Base UI), habillées pour la piste C « Gazette ».
+
+   Adapted from https://github.com/shadcn-ui/ui/blob/b37b8de86abf8da35698ac8a0249118959330ed6/apps/v4/registry/styles/style-vega.css
+   MIT License, Copyright (c) 2023 shadcn (texte complet : THIRD-PARTY-NOTICES.md). Copie manuelle,
+   sans CLI (contrôle licences Phase 2a, C4).
+
+   Le CLI shadcn remplace ces classes par leurs utilitaires au moment de « add » ; on garde ici
+   la feuille de style à part (comme le fait shadcn pour ses propres styles) : les composants de
+   src/components/ui restent quasi identiques à l'amont, et toute la direction artistique tient
+   dans ce fichier.
+   Modifications Trameforms (par rapport à vega) :
+   - sélecteur racine .style-vega retiré (feuille importée dans la couche « trameforms » de
+     admin.css, sous les utilitaires : une className passée à un composant gagne toujours) ;
+   - seuls les composants copiés sont gardés (Badge, Button, Card, Dialog, Input, Separator, Sheet,
+     Sidebar, Skeleton, Table, Tabs, Tooltip) ;
+   - Gazette : boutons, badges et onglets en pilule, champs 14 px, cartes 20 px, fenêtres 28 px,
+     titres en Fraunces, survol par teinte foncée (jamais par transparence : le blanc reste à
+     8:1 sur l'action), anneau de focus plein (2 px, couleur d'action, décalé de 2 px) au lieu de
+     l'anneau à 50 % d'opacité (illisible sur le papier crème) ;
+   - le jaune surligneur n'est utilisé par AUCUN composant (jamais bouton, jamais texte). */
+
+/* MARK: Typographie */
+.cn-font-heading {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+/* MARK: Badge */
+.cn-badge {
+  @apply h-6 gap-1 rounded-full border border-transparent px-2.5 py-0.5 text-sm font-semibold transition-all has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&>svg]:size-3.5!;
+}
+.cn-badge-variant-default {
+  @apply bg-primary-soft text-primary-soft-foreground;
+}
+.cn-badge-variant-secondary {
+  @apply bg-secondary text-secondary-foreground border-border-strong;
+}
+.cn-badge-variant-outline {
+  @apply border-border-strong text-foreground [a]:hover:bg-accent;
+}
+.cn-badge-variant-destructive {
+  @apply bg-danger-soft text-danger-text focus-visible:ring-destructive;
+}
+.cn-badge-variant-ghost {
+  @apply hover:bg-accent hover:text-foreground;
+}
+.cn-badge-variant-link {
+  @apply text-primary underline-offset-4 hover:underline;
+}
+
+/* MARK: Button */
+.cn-button {
+  @apply focus-visible:ring-ring focus-visible:ring-offset-background aria-invalid:border-destructive rounded-full border border-transparent bg-clip-padding text-sm font-semibold focus-visible:ring-2 focus-visible:ring-offset-2 active:not-aria-[haspopup]:translate-y-px [&_svg:not([class*='size-'])]:size-4;
+}
+.cn-button-variant-default {
+  @apply bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-active;
+}
+.cn-button-variant-outline {
+  @apply border-border-strong bg-card text-foreground hover:bg-secondary aria-expanded:bg-secondary shadow-xs;
+}
+.cn-button-variant-secondary {
+  @apply bg-secondary text-secondary-foreground hover:bg-accent aria-expanded:bg-accent;
+}
+.cn-button-variant-ghost {
+  @apply text-foreground hover:bg-accent aria-expanded:bg-accent;
+}
+.cn-button-variant-destructive {
+  @apply bg-danger-soft text-danger-text hover:bg-destructive hover:text-primary-foreground focus-visible:ring-destructive;
+}
+.cn-button-variant-link {
+  @apply text-primary rounded-none underline-offset-4 hover:underline;
+}
+.cn-button-size-xs {
+  @apply h-7 gap-1 px-3 text-xs has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&_svg:not([class*='size-'])]:size-3;
+}
+.cn-button-size-sm {
+  @apply h-8 gap-1.5 px-3.5 has-data-[icon=inline-end]:pr-2.5 has-data-[icon=inline-start]:pl-2.5;
+}
+.cn-button-size-default {
+  @apply h-10 gap-2 px-5 text-base has-data-[icon=inline-end]:pr-4 has-data-[icon=inline-start]:pl-4;
+}
+.cn-button-size-lg {
+  @apply h-13 gap-2 px-8 text-base has-data-[icon=inline-end]:pr-6 has-data-[icon=inline-start]:pl-6;
+}
+.cn-button-size-icon-xs {
+  @apply size-7 [&_svg:not([class*='size-'])]:size-3;
+}
+.cn-button-size-icon-sm {
+  @apply size-8;
+}
+.cn-button-size-icon {
+  @apply size-10;
+}
+.cn-button-size-icon-lg {
+  @apply size-12;
+}
+
+/* MARK: Card */
+.cn-card {
+  @apply ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-lg py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-lg *:[img:last-child]:rounded-b-lg;
+}
+.cn-card-header {
+  @apply gap-1 rounded-t-lg px-(--card-spacing) [.border-b]:pb-(--card-spacing);
+}
+.cn-card-title {
+  @apply font-heading text-lg leading-snug font-semibold group-data-[size=sm]/card:text-base;
+}
+.cn-card-description {
+  @apply text-muted-foreground text-sm;
+}
+.cn-card-content {
+  @apply px-(--card-spacing);
+}
+.cn-card-footer {
+  @apply rounded-b-lg px-(--card-spacing) [.border-t]:pt-(--card-spacing);
+}
+
+/* MARK: Dialog */
+.cn-dialog-overlay {
+  @apply data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 bg-foreground/40 duration-150;
+}
+.cn-dialog-content {
+  @apply bg-popover text-popover-foreground data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 ring-border-strong grid max-w-[calc(100%-2rem)] gap-5 rounded-xl p-6 text-base shadow-lg ring-1 duration-150 sm:max-w-lg;
+}
+.cn-dialog-close {
+  @apply absolute top-4 right-4;
+}
+.cn-dialog-header {
+  @apply gap-2;
+}
+.cn-dialog-footer {
+  @apply gap-2;
+}
+.cn-dialog-title {
+  @apply text-xl leading-tight;
+}
+.cn-dialog-description {
+  @apply text-muted-foreground *:[a]:hover:text-foreground text-sm *:[a]:underline *:[a]:underline-offset-3;
+}
+
+/* MARK: Input */
+.cn-input {
+  @apply border-input bg-card focus-visible:border-ring focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive h-10 rounded-md border px-3 py-1 text-base transition-[color,box-shadow] file:h-7 file:text-sm file:font-medium focus-visible:ring-1 aria-invalid:ring-1;
+}
+
+/* MARK: Separator */
+.cn-separator {
+  @apply bg-border shrink-0;
+}
+
+/* MARK: Sheet */
+.cn-sheet-overlay {
+  @apply bg-foreground/40;
+}
+.cn-sheet-content {
+  @apply bg-popover text-popover-foreground fixed z-50 flex flex-col gap-4 bg-clip-padding text-sm shadow-lg transition duration-200 ease-in-out data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:border-t data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-r data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-l data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:border-b data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm;
+}
+.cn-sheet-close {
+  @apply absolute top-4 right-4;
+}
+.cn-sheet-header {
+  @apply gap-1.5 p-4;
+}
+.cn-sheet-footer {
+  @apply gap-2 p-4;
+}
+.cn-sheet-title {
+  @apply font-heading text-foreground text-lg;
+}
+.cn-sheet-description {
+  @apply text-muted-foreground text-sm;
+}
+
+/* MARK: Sidebar */
+.cn-sidebar-gap {
+  @apply transition-[width] duration-200 ease-linear;
+}
+.cn-sidebar-inner {
+  @apply bg-sidebar;
+}
+.cn-sidebar-rail {
+  @apply hover:after:bg-sidebar-border;
+}
+.cn-sidebar-inset {
+  @apply bg-background min-w-0;
+}
+.cn-sidebar-input {
+  @apply bg-background h-8 w-full shadow-none;
+}
+.cn-sidebar-header {
+  @apply gap-2 p-2;
+}
+.cn-sidebar-content {
+  @apply gap-2;
+  scrollbar-width: none;
+}
+.cn-sidebar-footer {
+  @apply gap-2 p-2;
+}
+.cn-sidebar-separator {
+  @apply bg-sidebar-border mx-2;
+}
+.cn-sidebar-group {
+  @apply p-2;
+}
+/* Marges, puces et soulignés du reboot Bootstrap retirés : ils rognaient les libellés du rail. */
+.cn-sidebar-menu {
+  @apply gap-0.5;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cn-sidebar-menu a {
+  text-decoration: none;
+}
+.cn-sidebar-group-content {
+  @apply text-sm;
+}
+.cn-sidebar-group-label {
+  @apply text-muted-foreground h-8 rounded-md px-2 text-xs font-semibold focus-visible:ring-2 focus-visible:ring-sidebar-ring [&>svg]:size-4;
+}
+.cn-sidebar-group-action {
+  @apply text-sidebar-foreground hover:bg-sidebar-accent absolute top-3.5 right-3 w-5 rounded-md p-0 focus-visible:ring-2 focus-visible:ring-sidebar-ring [&>svg]:size-4;
+}
+/* Élément courant : carte blanche bordée, icône à la couleur d'action (maquette Gazette). */
+.cn-sidebar-menu-button {
+  @apply text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground data-active:bg-card data-active:text-sidebar-foreground data-active:ring-border-strong data-active:shadow-xs data-active:ring-1 data-active:[&_svg]:text-primary gap-3 rounded-md p-2 text-left text-sm font-medium transition-[background-color,color] focus-visible:ring-2 focus-visible:ring-sidebar-ring data-active:font-semibold;
+}
+.cn-sidebar-menu-button-variant-default {
+  @apply hover:bg-sidebar-accent;
+}
+.cn-sidebar-menu-button-variant-outline {
+  @apply bg-background hover:bg-sidebar-accent shadow-[0_0_0_1px_var(--sidebar-border)];
+}
+.cn-sidebar-menu-button-size-default {
+  @apply min-h-10 text-sm;
+}
+.cn-sidebar-menu-button-size-sm {
+  @apply min-h-8 text-xs;
+}
+.cn-sidebar-menu-button-size-lg {
+  @apply min-h-12 text-sm;
+}
+.cn-sidebar-menu-action {
+  @apply text-sidebar-foreground hover:bg-sidebar-accent absolute top-1.5 right-1 aspect-square w-5 rounded-md p-0 focus-visible:ring-2 focus-visible:ring-sidebar-ring [&>svg]:size-4;
+}
+.cn-sidebar-menu-badge {
+  @apply text-sidebar-foreground pointer-events-none absolute top-1.5 right-1 flex h-5 min-w-5 rounded-full px-1 text-xs font-semibold;
+}
+.cn-sidebar-menu-skeleton {
+  @apply h-8 gap-2 rounded-md px-2;
+}
+.cn-sidebar-menu-skeleton-icon {
+  @apply size-4 rounded-md;
+}
+.cn-sidebar-menu-skeleton-text {
+  @apply h-4;
+}
+.cn-sidebar-menu-sub {
+  @apply border-sidebar-border mx-3.5 translate-x-px gap-1 border-l px-2.5 py-0.5;
+}
+.cn-sidebar-menu-sub-button {
+  @apply text-sidebar-foreground hover:bg-sidebar-accent data-active:bg-sidebar-accent h-8 gap-2 rounded-md px-2 focus-visible:ring-2 focus-visible:ring-sidebar-ring data-[size=md]:text-sm data-[size=sm]:text-xs [&>svg]:size-4;
+}
+
+/* MARK: Skeleton */
+.cn-skeleton {
+  @apply bg-muted rounded-md;
+}
+
+/* MARK: Table */
+.cn-table-container {
+  @apply bg-card ring-border relative w-full overflow-x-auto rounded-lg ring-1;
+}
+.cn-table {
+  @apply w-full caption-bottom text-sm;
+}
+.cn-table-header {
+  @apply bg-secondary [&_tr]:border-b;
+}
+.cn-table-body {
+  @apply [&_tr:last-child]:border-0;
+}
+.cn-table-footer {
+  @apply bg-secondary border-t font-medium [&>tr]:last:border-b-0;
+}
+.cn-table-row {
+  @apply border-border hover:bg-secondary/60 data-[state=selected]:bg-secondary border-b transition-colors;
+}
+.cn-table-head {
+  @apply text-muted-foreground h-11 px-4 text-left align-middle font-semibold whitespace-nowrap [&:has([role=checkbox])]:pr-0;
+}
+.cn-table-cell {
+  @apply px-4 py-3 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0;
+}
+.cn-table-caption {
+  @apply text-muted-foreground mt-4 text-sm;
+}
+
+/* MARK: Tabs */
+.cn-tabs {
+  @apply gap-3;
+}
+.cn-tabs-list {
+  @apply rounded-full p-1 group-data-horizontal/tabs:h-11 data-[variant=line]:rounded-none;
+}
+.cn-tabs-trigger {
+  @apply gap-1.5 rounded-full border border-transparent px-4 py-1.5 text-sm font-semibold group-data-[variant=default]/tabs-list:data-active:shadow-xs group-data-[variant=line]/tabs-list:data-active:shadow-none [&_svg:not([class*='size-'])]:size-4 has-data-[icon=inline-end]:pr-2.5 has-data-[icon=inline-start]:pl-2.5;
+}
+.cn-tabs-content {
+  @apply text-base;
+}
+
+/* MARK: Tooltip */
+.cn-tooltip-content {
+  @apply data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0 data-[state=delayed-open]:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 inline-flex items-center gap-1.5 rounded-sm px-3 py-1.5 text-xs font-medium;
+}
+.cn-tooltip-content-logical {
+  @apply data-[side=inline-start]:slide-in-from-right-2 data-[side=inline-end]:slide-in-from-left-2;
+}
+.cn-tooltip-arrow {
+  @apply size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-[2px];
+}
+.cn-tooltip-arrow-logical {
+  @apply data-[side=inline-end]:top-1/2! data-[side=inline-end]:-left-1 data-[side=inline-end]:-translate-y-1/2 data-[side=inline-start]:top-1/2! data-[side=inline-start]:-right-1 data-[side=inline-start]:-translate-y-1/2;
+}
+
+/* RTL : icônes directionnelles retournées (l'admin est en français, gardé pour la symétrie amont). */
+[dir="rtl"] .cn-rtl-flip {
+  transform: scaleX(-1);
+}

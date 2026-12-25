@@ -1,0 +1,22 @@
+node_modules
+.next
+.git
+.env
+.env.*
+!.env.example
+data
+*.log
+npm-debug.log*
+coverage
+src/generated/prisma
+apps
+# Exception : src/lib/twenty-mapping.ts réexporte apps/twenty/src/lib (mapping, mapping-editor) ;
+# sans ce dossier dans le contexte, `npm run build` échoue dans l'image Docker.
+!apps/twenty/src/lib
+# Idem : src/lib/timon-plugin-contract.test.ts, vérifié par la compilation, importe ces sources.
+!apps/timon/src
+# Secrets et sauvegardes (données personnelles) à toute profondeur : jamais dans le contexte de build
+**/.env
+**/.env.*
+!**/.env.example
+**/backups

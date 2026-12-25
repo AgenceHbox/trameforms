@@ -1,0 +1,55 @@
+{
+  "$schema": "https://h-box.fr/trameforms/widget-manifest/v1/widget-manifest.schema.json",
+  "id": "hbox.geocomplete",
+  "version": "1.0.0",
+  "contractVersion": "^1.0",
+  "kind": "field",
+  "label": "Adresse (GeoComplete)",
+  "description": "Portage du widget Jotform GeoComplete : adresse complète sur une ligne, en saisie libre par défaut, avec suggestions Google Places après consentement du visiteur ; la valeur reste la chaîne d'adresse soumise par Jotform.",
+  "author": "H-Box",
+  "status": "actif",
+  "entry": "src/app/f/[slug]/geocomplete-component.js",
+  "settings": [
+    {
+      "key": "placeholder",
+      "type": "string",
+      "label": "Texte indicatif du champ (réglage Jotform « Input placeholder »)",
+      "default": ""
+    },
+    {
+      "key": "allowedCountry",
+      "type": "select",
+      "label": "Zone de recherche des suggestions (réglage Jotform « allowedCountry »)",
+      "default": "Worldwide",
+      "options": ["Worldwide", "US", "UK"]
+    },
+    {
+      "key": "googleMapsKey",
+      "type": "string",
+      "label": "Clé Google Maps du client (réglage Jotform « apiKey » ; clé publique de navigateur restreinte par référents, jamais un secret ni dans le registre ; vide = saisie libre seule)",
+      "default": ""
+    },
+    {
+      "key": "politiqueConfidentialiteUrl",
+      "type": "string",
+      "label": "Lien vers la politique de confidentialité du site (https uniquement)",
+      "default": ""
+    }
+  ],
+  "value": {
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$comment": "Chaîne simple, comme la valeur du widget Jotform GeoComplete dans le rawRequest (« …, CP Ville, Pays »).",
+      "type": "string",
+      "maxLength": 500,
+      "pattern": "^[^\\u0000-\\u001F\\u007F]*$"
+    }
+  },
+  "permissions": [
+    {
+      "id": "network:fetch",
+      "hosts": ["maps.googleapis.com", "places.googleapis.com"],
+      "raison": "Proposer des adresses pendant la saisie exige d'interroger Google Places avec la clé du client, seulement après le consentement explicite du visiteur."
+    }
+  ]
+}

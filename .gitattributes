@@ -1,0 +1,2 @@
+# Scripts shell : toujours en LF, même sur un poste Windows (sinon sh échoue)
+*.sh text eol=lf

@@ -1,0 +1,531 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Une instance H-Box Forms = un client (base, volume et domaine propres).
+// Les définitions publiées sont immuables : toute modification crée une nouvelle FormVersion.
+//
+// Multi-espace (ADR 0001) — phase de contraction (M3) : `workspaceId` est NOT NULL sans défaut, les
+// clés étrangères composites (workspaceId, id) et les uniques composites sont posés, l'unicité globale
+// de Form.slug a été retirée, la RLS PostgreSQL est active. L'espace « default » (id fixe
+// 00000000-0000-4000-8000-000000000001) est inséré par la migration 20261203060000_multitenant_m1.
+
+enum FormStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+// JOTFORM_COMPAT : l'outbox émet formID / submissionID / ip / rawRequest avec des clés q<qid>_<name>,
+// pour brancher un workflow n8n existant sans le modifier (cas Exemple « Formulaire contact »).
+enum PayloadFormat {
+  NATIVE
+  JOTFORM_COMPAT
+}
+
+enum DeliveryStatus {
+  PENDING
+  DELIVERED
+  FAILED
+}
+
+// Nature d'une livraison de l'outbox : WEBHOOK = transmission vers n8n / un connecteur (historique),
+// EMAIL_CONFIRMATION = e-mail de confirmation au répondant, EMAIL_ADMIN = notification à l'administrateur.
+enum DeliveryKind {
+  WEBHOOK
+  EMAIL_CONFIRMATION
+  EMAIL_ADMIN
+}
+
+// --- Multi-espace (ADR 0001) ----------------------------------------------------------------
+
+// Disposition des pièces jointes sur le disque : FLAT = UPLOAD_DIR/<storageKey> (existant),
+// WORKSPACE = UPLOAD_DIR/<workspaceId>/<storageKey> (saas).
+enum StorageLayout {
+  FLAT
+  WORKSPACE
+}
+
+enum WorkspaceStatus {
+  ACTIVE
+  SUSPENDED
+  DELETING
+}
+
+enum MemberRole {
+  OWNER
+  ADMIN
+  EDITOR
+  VIEWER
+}
+
+enum BillingProvider {
+  SIMULATED
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELED
+}
+
+// Espace = frontière d'isolation. En self-hosted, un seul espace « default ».
+model Workspace {
+  id               String          @id @default(uuid())
+  slug             String          @unique // sous-domaine en saas ; « default » en self-hosted
+  name             String
+  status           WorkspaceStatus @default(ACTIVE)
+  planCode         String          @default("self-hosted") // clé de la configuration de plans
+  theme            Json?
+  // Information des répondants (ADR 0001 §13.1), saisie par OWNER/ADMIN de l'espace.
+  controllerName   String?
+  privacyNotice    String?
+  privacyPolicyUrl String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  forms            Form[]
+  memberships      Membership[]
+  domains          WorkspaceDomain[]
+  apiKeys          ApiKey[]
+  webhookEndpoints WebhookEndpoint[]
+  subscription     Subscription?
+  usageCounters    UsageCounter[]
+  auditLogs        AuditLog[]
+  widgets          Widget[]
+}
+
+model User {
+  id           String       @id @default(uuid())
+  email        String       @unique // normalisé en minuscules
+  passwordHash String? // argon2id ; null si connexion par lien
+  createdAt    DateTime     @default(now())
+  memberships  Membership[]
+  sessions     Session[]
+}
+
+model Membership {
+  workspaceId String
+  userId      String
+  role        MemberRole
+  createdAt   DateTime  @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id])
+  user        User      @relation(fields: [userId], references: [id])
+
+  @@id([workspaceId, userId])
+  @@index([userId])
+}
+
+model Invitation {
+  id          String     @id @default(uuid())
+  workspaceId String
+  email       String
+  role        MemberRole // jamais OWNER
+  tokenHash   String     @unique // SHA-256 du jeton envoyé
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+
+  @@index([workspaceId])
+}
+
+// Session d'administration (ADR 0001 §13) : le cookie ne porte que le jeton signé ; la base garde
+// SHA-256(jeton), ce qui permet révocation (déconnexion, suppression du compte), expiration
+// (30 jours max) et limite d'inactivité (12 h via lastSeenAt). Les sessions ne sont pas des données
+// à tenant : elles ne portent pas workspaceId et ne sont pas soumises à la RLS.
+model Session {
+  id         String   @id @default(uuid())
+  userId     String
+  tokenHash  String   @unique // SHA-256 du jeton de session (hex)
+  expiresAt  DateTime // 30 jours après création (durée de vie maximale)
+  lastSeenAt DateTime @default(now()) // mis à jour à l'activité ; 12 h d'inactivité = session caduque
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model WorkspaceDomain {
+  id          String    @id @default(uuid())
+  workspaceId String
+  hostname    String    @unique // minuscules, sans port ni point final
+  verifiedAt  DateTime? // null = jamais utilisé pour résoudre
+  verifyToken String // valeur TXT attendue
+  workspace   Workspace @relation(fields: [workspaceId], references: [id])
+
+  @@index([workspaceId])
+}
+
+model ApiKey {
+  id          String    @id @default(uuid())
+  workspaceId String
+  name        String
+  prefix      String    @unique // 8 caractères, affichés dans l'admin
+  hash        String // SHA-256 du secret complet
+  scopes      String[] // ex. ["forms:read","submissions:read"]
+  createdById String
+  lastUsedAt  DateTime?
+  expiresAt   DateTime?
+  revokedAt   DateTime?
+  workspace   Workspace @relation(fields: [workspaceId], references: [id])
+
+  @@index([workspaceId])
+}
+
+model WebhookEndpoint {
+  id                String    @id @default(uuid())
+  workspaceId       String
+  url               String
+  secretCiphertext  String // AES-256-GCM, clé TRAMEFORMS_ENCRYPTION_KEY
+  previousCiphertext String?
+  previousExpiresAt DateTime?
+  enabled           Boolean   @default(true) // on désactive, on ne supprime pas s'il a des livraisons
+  workspace         Workspace @relation(fields: [workspaceId], references: [id])
+  forms             Form[]
+  deliveries        Delivery[]
+
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+}
+
+model Subscription {
+  workspaceId        String             @id
+  provider           BillingProvider    @default(SIMULATED)
+  planCode           String
+  status             SubscriptionStatus @default(TRIALING)
+  currentPeriodStart DateTime
+  currentPeriodEnd   DateTime
+  workspace          Workspace          @relation(fields: [workspaceId], references: [id])
+}
+
+model UsageCounter {
+  workspaceId String
+  metric      String // « submissions », « storage_bytes », « forms »…
+  period      String // « 2027-01 » (mensuel) ou « lifetime »
+  value       BigInt  @default(0)
+  workspace   Workspace @relation(fields: [workspaceId], references: [id])
+
+  @@id([workspaceId, metric, period])
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  workspaceId String
+  actorType   String // « user » | « api_key » | « system »
+  actorId     String?
+  action      String // « form.publish », « api_key.create »…
+  targetId    String?
+  createdAt   DateTime @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id])
+
+  @@index([workspaceId, createdAt])
+}
+
+// Suppression d'un espace (ADR 0001 §13), une ligne par demande : échéance de la grâce, reprise de la
+// purge, puis preuve d'effacement. Volontairement sans relation vers Workspace ni RLS : la ligne survit
+// à l'espace. Au plus une demande ouverte par espace (index unique partiel, posé par la migration
+// 20261223120000_workspace_deletion). Aucune donnée de l'espace n'y est recopiée, hors son identifiant.
+model WorkspaceDeletion {
+  id                String    @id @default(uuid())
+  workspaceId       String
+  workspaceSlug     String // preuve lisible ; le slug n'est pas réattribué tant que la ligne existe
+  requestedById     String? // mis à null si le compte est supprimé
+  requestedAt       DateTime  @default(now())
+  purgeAfter        DateTime // fin de la grâce
+  cancelledAt       DateTime?
+  purgeStartedAt    DateTime? // à partir d'ici, plus d'annulation possible
+  completedAt       DateTime? // posé dans la transaction qui supprime la ligne Workspace
+  purgedSubmissions Int       @default(0)
+  purgedAttachments Int       @default(0)
+
+  @@index([workspaceId])
+  @@index([workspaceSlug])
+}
+
+// Anti-rejeu ALTCHA (ADR 0001 §6.4) : table dédiée pour les déploiements multi-processus.
+model AltchaReplay {
+  signature String   @id
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
+
+// --- Modèles existants : clés composites (M3) --------------------------------------------------
+
+model Form {
+  id            String        @id @default(uuid())
+  slug          String
+  title         String
+  status        FormStatus    @default(DRAFT)
+  workspaceId   String
+  workspace     Workspace     @relation(fields: [workspaceId], references: [id])
+  // Destination des livraisons : au plus UNE des deux (CHECK « Form_single_destination », M2).
+  webhookEndpointId String?
+  webhookEndpoint   WebhookEndpoint? @relation(fields: [workspaceId, webhookEndpointId], references: [workspaceId, id], onDelete: Restrict)
+  // URL du webhook n8n qui reçoit les soumissions de ce formulaire (historique, espace default ;
+  // CHECK « Form_webhookUrl_default_only », M3).
+  webhookUrl    String?
+  payloadFormat PayloadFormat @default(NATIVE)
+  // Identifiant Jotform d'origine, renvoyé comme formID en mode JOTFORM_COMPAT.
+  legacyFormId  String?
+  // Redirection après envoi (ex. page de remerciement servie par n8n).
+  thankYouUrl   String?
+  // Fermeture et limite de réponses (parité Jotform « limites de soumission »). Réglages posés sur
+  // Form comme thankYouUrl : ils ne créent PAS de FormVersion (les versions publiées restent
+  // immuables). NULL = pas de fermeture / illimité. closeAt : date/heure UTC ; maxSubmissions :
+  // nombre maximal de réponses ; closedMessage : texte brut affiché quand fermé.
+  closeAt        DateTime?
+  maxSubmissions Int?
+  closedMessage  String?
+  // Contact affiché sur la page fermée (A5) ; texte brut.
+  closedContact  String?
+  // Page de remerciement configurable (A2). thankYouUrl garde priorité (redirection externe).
+  thankYouMessage String?
+  // Délai affiché sur la page de remerciement, seulement s'il est renseigné par l'admin.
+  thankYouDelay   String?
+  // Mapping Twenty courant. Il reste modifiable sans republier le formulaire ; chaque livraison
+  // en prend un instantané pour garantir un corps identique lors des reprises.
+  crmMapping         Json?
+  crmMappingRevision Int       @default(0)
+  // Réglages e-mail du formulaire (confirmation au répondant vers le champ e-mail désigné,
+  // notification à l'administrateur) : objet validé par src/lib/mail/settings.ts, stocké tel quel.
+  // NULL = aucun e-mail. Réglage posé sur Form comme thankYouUrl : aucune FormVersion créée.
+  emailSettings      Json?
+  createdAt      DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  versions      FormVersion[]
+  submissions   Submission[]
+  attachments   Attachment[]
+  visits        FormVisit[]
+  drafts        FormDraft[]
+
+  @@unique([workspaceId, slug])
+  @@unique([workspaceId, id])
+  @@unique([workspaceId, legacyFormId])
+  @@index([workspaceId, webhookEndpointId])
+}
+
+model FormVersion {
+  id          String       @id @default(uuid())
+  formId      String
+  workspaceId String
+  form        Form         @relation(fields: [workspaceId, formId], references: [workspaceId, id])
+  version     Int
+  // Schéma JSON Formio.js, figé à la publication (publishedAt non nul).
+  // Au plus un brouillon (publishedAt nul) par formulaire : index unique partiel posé par la
+  // migration 20261203000000_admin_drafts (non exprimable dans le schéma Prisma).
+  schema      Json
+  publishedAt DateTime?
+  createdAt   DateTime     @default(now())
+  submissions Submission[]
+
+  @@unique([workspaceId, id])
+  @@unique([formId, version])
+}
+
+model Submission {
+  id             String       @id @default(uuid())
+  formId         String
+  workspaceId    String
+  form           Form         @relation(fields: [workspaceId, formId], references: [workspaceId, id])
+  formVersionId  String
+  formVersion    FormVersion  @relation(fields: [workspaceId, formVersionId], references: [workspaceId, id])
+  // Empreinte de la notice affichée à l'envoi (ADR 0001 §13.1) ; null si aucune.
+  privacyNoticeHash String?
+  // Clé d'idempotence transmise à n8n : une même soumission n'est jamais traitée deux fois.
+  idempotencyKey String       @unique @default(uuid())
+  // Identifiant à 19 chiffres transmis comme submissionID en mode JOTFORM_COMPAT,
+  // identique à chaque nouvelle tentative de livraison.
+  externalId     String?      @unique
+  data           Json
+  ipHash         String?
+  userAgent      String?
+  createdAt      DateTime     @default(now())
+  attachments    Attachment[]
+  deliveries     Delivery[]
+
+  @@unique([workspaceId, id])
+  @@index([workspaceId, formId, createdAt])
+}
+
+// Pièce jointe : déposée par POST /api/uploads pendant le remplissage (submissionId vide), puis
+// rattachée à la soumission qui la cite. Une pièce jamais rattachée est purgée au bout de 24 h.
+model Attachment {
+  id           String      @id @default(uuid())
+  formId       String
+  workspaceId  String
+  form         Form        @relation(fields: [workspaceId, formId], references: [workspaceId, id])
+  submissionId String?
+  submission   Submission? @relation(fields: [workspaceId, submissionId], references: [workspaceId, id], onDelete: Restrict)
+  // Disposition disque : FLAT (existant) ou WORKSPACE (saas).
+  storageLayout StorageLayout @default(FLAT)
+  // Clé du composant Formio « file » qui a reçu le fichier.
+  fieldKey     String
+  // Nom d'origine nettoyé, dernier segment de l'URL transmise à n8n (comme Jotform).
+  fileName     String
+  // Type détecté sur le contenu du fichier, jamais celui annoncé par le navigateur.
+  mimeType     String
+  sizeBytes    Int
+  // Nom du fichier sur le disque (UPLOAD_DIR) : 192 bits aléatoires, non devinable.
+  storageKey   String      @unique
+  createdAt    DateTime    @default(now())
+
+  @@index([submissionId])
+  @@index([formId, createdAt])
+}
+
+// Outbox : chaque soumission produit une livraison vers n8n (WEBHOOK) et éventuellement des e-mails
+// (EMAIL_CONFIRMATION / EMAIL_ADMIN), rejouables en cas d'échec.
+model Delivery {
+  id            String         @id @default(uuid())
+  submissionId  String
+  workspaceId   String
+  kind          DeliveryKind   @default(WEBHOOK)
+  submission    Submission     @relation(fields: [workspaceId, submissionId], references: [workspaceId, id])
+  // Copié de Form.webhookEndpointId à la création ; null = Form.webhookUrl historique.
+  webhookEndpointId String?
+  webhookEndpoint   WebhookEndpoint? @relation(fields: [workspaceId, webhookEndpointId], references: [workspaceId, id], onDelete: Restrict)
+  targetUrl     String
+  // Instantané du mapping au moment de la création de la livraison.
+  crmMapping    Json?
+  crmMappingRevision Int?
+  status        DeliveryStatus @default(PENDING)
+  attempts      Int            @default(0)
+  lastError     String?
+  failedAttemptNumbers Int[] @default([])
+  failedAttemptsAt DateTime[] @default([])
+  replaysAt        DateTime[] @default([])
+  responseCode  Int?
+  nextAttemptAt DateTime       @default(now())
+  deliveredAt   DateTime?
+  createdAt     DateTime       @default(now())
+
+  @@index([workspaceId, status, nextAttemptAt])
+  @@index([workspaceId, webhookEndpointId])
+}
+
+// Visite d'un formulaire public (tableau de bord, ADR 0001 §13.4) : un « démarrage » par visiteur
+// (clé opaque, aucune donnée personnelle), la page la plus loin atteinte et l'envoi éventuel. Sert à
+// rendre le taux de complétion avec sa base et l'éventail des abandons par page.
+model FormVisit {
+  id          String   @id @default(uuid())
+  workspaceId String
+  formId      String
+  form        Form     @relation(fields: [workspaceId, formId], references: [workspaceId, id], onDelete: Cascade)
+  // Jeton opaque généré côté navigateur : identifie un parcours, jamais une personne.
+  visitorKey  String
+  // Page la plus loin atteinte (0 = première question).
+  maxPage     Int      @default(0)
+  // Nombre de pages du formulaire au dernier passage (borne l'éventail d'abandons).
+  pageCount   Int      @default(1)
+  // Vrai quand la réponse a été envoyée (un « envoi complet »).
+  submitted   Boolean  @default(false)
+  updatedAt   DateTime @updatedAt
+  createdAt   DateTime @default(now())
+
+  @@unique([workspaceId, formId, visitorKey])
+  @@index([workspaceId, formId, createdAt])
+}
+
+// --- Bibliothèque de widgets (ADR 0003) ---------------------------------------------------------
+
+enum WidgetOrigin {
+  CREATED
+  IMPORTED
+}
+
+enum WidgetStatus {
+  DRAFT
+  ACTIVE
+  DISABLED
+}
+
+// Widget de la bibliothèque d'un espace. Les textes sont du texte brut, jamais du HTML. L'état ne
+// concerne que l'ajout à un formulaire : un formulaire publié garde la version qu'il a épinglée.
+model Widget {
+  id            String          @id @default(uuid())
+  workspaceId   String
+  workspace     Workspace       @relation(fields: [workspaceId], references: [id])
+  // Identifiant stable au format du contrat (ex. « perso.compteur ») : c'est lui que les formulaires épinglent.
+  key           String
+  name          String
+  summary       String
+  description   String          @default("")
+  // Clé de la liste fermée WIDGET_CATEGORIES (src/lib/widgets/library.ts).
+  category      String
+  icon          String
+  origin        WidgetOrigin    @default(CREATED)
+  author        String
+  // Présentation facultative. Les adresses ne sont que des liens : rien n'est chargé depuis elles.
+  demoUrl       String?
+  videoUrl      String?
+  // Capture en adresse « data: » (PNG, JPEG ou WebP, taille bornée par library-commands.ts).
+  screenshot    String?
+  // Déclaration de l'auteur : utilisable au clavier et avec un lecteur d'écran.
+  accessible    Boolean         @default(false)
+  status        WidgetStatus    @default(DRAFT)
+  // Version (semver) qu'épingle la prochaine publication ; null tant qu'aucune n'a été activée.
+  activeVersion String?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  versions      WidgetVersion[]
+
+  @@unique([workspaceId, id])
+  @@unique([workspaceId, key])
+}
+
+// Version d'un widget. Modifiable tant que `publishedAt` est nul (au plus un brouillon par widget :
+// index unique partiel), puis immuable : un déclencheur PostgreSQL refuse toute mise à jour.
+model WidgetVersion {
+  id          String    @id @default(uuid())
+  workspaceId String
+  widgetId    String
+  widget      Widget    @relation(fields: [workspaceId, widgetId], references: [workspaceId, id], onDelete: Cascade)
+  version     String
+  // Manifeste complet (contrat ^1.1, runtime « iframe »).
+  manifest    Json
+  // { type: "inline", html, css, js } ou { type: "hosted", url }.
+  source      Json
+  // SHA-256 du manifeste et de la source, revérifiée à chaque lecture.
+  checksum    String
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@unique([workspaceId, id])
+  @@unique([widgetId, version])
+}
+
+// Brouillon répondant (« Reprendre plus tard ») : sauvegarde temporaire de la saisie d'un visiteur,
+// adressée par un jeton aléatoire signé à TTL court (V2.2). Seule l'empreinte SHA-256 du jeton est
+// stockée ; les données ne contiennent que les clés autorisées du schéma publié (préremplissage URL),
+// jamais de champ fichier/caché. Purge automatique des lignes expirées dans le cron
+// POST /api/outbox/run (docs/rgpd/export-suppression.md).
+model FormDraft {
+  id          String   @id @default(uuid())
+  workspaceId String
+  formId      String
+  form        Form     @relation(fields: [workspaceId, formId], references: [workspaceId, id], onDelete: Cascade)
+  // Empreinte SHA-256 (hex) du jeton remis au répondant ; le jeton en clair n'est jamais stocké.
+  tokenHash   String   @unique
+  // Saisie du répondant, filtrée sur les champs autorisés du schéma publié (src/lib/prefill.ts).
+  data        Json
+  // Expiration du brouillon (TTL court) : la ligne est purgée par le cron dès cette date passée.
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([workspaceId, id])
+  // Purge du cron par expiration, par espace (la couche à tenant ajoute workspaceId).
+  @@index([workspaceId, expiresAt])
+}

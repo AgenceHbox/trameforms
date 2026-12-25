@@ -1,0 +1,88 @@
+{
+  "name": "@hbox/trameforms-timon",
+  "version": "0.5.0",
+  "description": "Manage Trameforms forms from Timon: list, create, publish, read responses.",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    "./client": "lib/client.js"
+  },
+  "files": [
+    "lib",
+    "icon.svg",
+    "LICENSE",
+    "THIRD-PARTY-NOTICES.md",
+    "README.md"
+  ],
+  "license": "AGPL-3.0-only",
+  "author": "H-Box SAS",
+  "homepage": "https://github.com/AgenceHbox/trameforms/tree/main/apps/timon",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AgenceHbox/trameforms.git",
+    "directory": "apps/timon"
+  },
+  "keywords": [
+    "timon",
+    "timon-plugin",
+    "trameforms",
+    "forms",
+    "form-builder"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "demo": "node demo/server.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@timon-ai/sdk": "^0.28.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "esbuild": "^0.25.12",
+    "jsdom": "^27.4.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0"
+  },
+  "timon": {
+    "id": "trameforms",
+    "apiVersion": 22,
+    "kind": "page",
+    "label": "Trameforms",
+    "description": "Manage Trameforms forms from Timon: list, create, publish, read responses.",
+    "author": "H-Box SAS",
+    "icon": "icon.svg",
+    "route": "/trameforms",
+    "permissions": [
+      "settings",
+      "connections:register",
+      "connections:users:read",
+      "http:outbound",
+      "mcp-servers:write"
+    ],
+    "client": {
+      "slots": [
+        "page",
+        "nav.item"
+      ]
+    },
+    "settings": [
+      {
+        "key": "instanceUrl",
+        "type": "string",
+        "label": "Deprecated instance URL (no longer used). Kept so that an upgrade from 0.2.0 says so explicitly: this instance-wide setting is never read to authenticate a call. Add your own connection in Settings → Secrets → Connections instead."
+      },
+      {
+        "key": "apiKey",
+        "type": "secret",
+        "label": "Deprecated API key (no longer used). Kept so that an upgrade from 0.2.0 says so explicitly: this instance-wide key is never sent for any account. Add your own connection in Settings → Secrets → Connections instead. Required scopes on the new key: forms:read, forms:write, forms:publish, submissions:read."
+      }
+    ]
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "$schema": "https://h-box.fr/trameforms/widget-manifest/v1/widget-manifest.schema.json",
+  "id": "hbox.carte",
+  "version": "1.0.0",
+  "contractVersion": "^1.0",
+  "kind": "field",
+  "label": "Carte (point sur une carte)",
+  "description": "Affiche une carte et renvoie le point choisi par le visiteur (clic sur la carte), avec son adresse quand le géocodage inverse répond.",
+  "author": "H-Box",
+  "status": "actif",
+  "entry": "src/app/f/[slug]/carte-component.js",
+  "settings": [
+    {
+      "key": "provider",
+      "type": "select",
+      "label": "Fournisseur de cartes",
+      "default": "osm",
+      "options": ["osm", "google"]
+    },
+    {
+      "key": "googleMapsKey",
+      "type": "string",
+      "label": "Clé Google Maps du client (provider « google » uniquement ; clé publique de navigateur, jamais dans le registre)",
+      "default": ""
+    },
+    {
+      "key": "zoom",
+      "type": "number",
+      "label": "Zoom initial",
+      "default": 12
+    },
+    {
+      "key": "precision",
+      "type": "number",
+      "label": "Précision des coordonnées enregistrées (décimales, 2 = ~1 km à 6 = ~10 cm ; 5 = ~1 m par défaut, minimisation RGPD)",
+      "default": 5
+    },
+    {
+      "key": "cliquable",
+      "type": "boolean",
+      "label": "Le visiteur peut placer un point par clic",
+      "default": true
+    }
+  ],
+  "value": {
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lat", "lng"],
+      "properties": {
+        "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+        "lng": { "type": "number", "minimum": -180, "maximum": 180 },
+        "adresse": { "type": "string", "maxLength": 500 }
+      }
+    }
+  },
+  "permissions": [
+    {
+      "id": "network:fetch",
+      "hosts": ["tile.openstreetmap.org", "nominatim.openstreetmap.org", "maps.googleapis.com", "tile.googleapis.com"],
+      "raison": "Charger les tuiles de la carte et géocoder le point choisi exige de joindre le fournisseur de cartes (OpenStreetMap par défaut, Google Maps si le client le choisit)."
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://h-box.fr/trameforms/widget-manifest/v1/widget-manifest.schema.json",
+  "id": "hbox.geocomplete",
+  "version": "1.1.0",
+  "contractVersion": "^1.1",
+  "kind": "field",
+  "label": "Adresse avec Google",
+  "description": "Adresse complète sur une ligne, en France ou à l'étranger, avec suggestions de Google Maps. Demande une clé Google Maps ; sans clé, la saisie reste libre.",
+  "author": "H-Box",
+  "status": "actif",
+  "entry": "src/app/f/[slug]/geocomplete-component.js",
+  "settings": [
+    {
+      "key": "googleMapsKey",
+      "type": "string",
+      "label": "Clé Google Maps",
+      "help": "Commence par « AIza » et se copie depuis Google Cloud, rubrique « Identifiants ». Cette clé est visible dans la page : limitez-la à l'adresse de vos formulaires dans Google Cloud. Sans clé, aucune suggestion n'est proposée.",
+      "default": ""
+    },
+    {
+      "key": "allowedCountry",
+      "type": "select",
+      "label": "Pays des adresses proposées",
+      "help": "Limite les suggestions de Google. La personne peut toujours écrire une autre adresse.",
+      "default": "Worldwide",
+      "options": [
+        "Worldwide",
+        "US",
+        "UK"
+      ]
+    },
+    {
+      "key": "placeholder",
+      "type": "string",
+      "label": "Exemple affiché dans le champ vide",
+      "default": ""
+    },
+    {
+      "key": "politiqueConfidentialiteUrl",
+      "type": "string",
+      "label": "Lien vers votre politique de confidentialité",
+      "help": "Affiché à la personne avant qu'elle active les suggestions. L'adresse commence par https://. Facultatif.",
+      "default": ""
+    }
+  ],
+  "value": {
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$comment": "Chaîne simple, comme la valeur du widget Jotform GeoComplete dans le rawRequest (« …, CP Ville, Pays »).",
+      "type": "string",
+      "maxLength": 500,
+      "pattern": "^[^\\u0000-\\u001F\\u007F]*$"
+    }
+  },
+  "permissions": [
+    {
+      "id": "network:fetch",
+      "hosts": [
+        "maps.googleapis.com",
+        "places.googleapis.com"
+      ],
+      "raison": "Proposer des adresses pendant la saisie exige d'interroger Google Places avec la clé du client, seulement après le consentement explicite du visiteur."
+    }
+  ],
+  "defaultLabel": "Adresse complète"
+}

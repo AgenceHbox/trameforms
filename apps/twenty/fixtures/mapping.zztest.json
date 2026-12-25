@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "person": {
+    "matchBy": "emails.primaryEmail",
+    "fields": {
+      "emails.primaryEmail": { "from": "email", "transform": "lowercase" },
+      "name.firstName": { "from": "prenom" },
+      "name.lastName": { "from": "nom" },
+      "phones.primaryPhoneNumber": { "from": "telephone" },
+      "jobTitle": { "from": "fonction", "overwrite": "always" }
+    }
+  },
+  "company": {
+    "matchBy": "name",
+    "linkPerson": true,
+    "fields": {
+      "name": { "from": "societe" },
+      "domainName.primaryLinkUrl": { "from": "site", "transform": "url", "overwrite": "never" }
+    }
+  },
+  "note": { "enabled": true, "title": "Formulaire « {form.title} »" }
+}

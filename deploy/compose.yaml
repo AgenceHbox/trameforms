@@ -1,0 +1,107 @@
+# H-Box Forms — pile locale/staging. Projet isole : `docker compose -p <nom> ...` prefixe les
+# volumes (<nom>_pgdata, <nom>_uploads), donc un essai ZZTEST ne touche jamais une autre pile.
+name: trameforms
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-hbox_forms}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD requis}
+      POSTGRES_DB: ${POSTGRES_DB:-hbox_forms}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  app:
+    # Étiquette par version : l'image précédente reste disponible pour le retour arrière.
+    image: ${APP_IMAGE:-trameforms-app}:${APP_TAG:-local}
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+        NODE_IMAGE: ${NODE_IMAGE:-node:24-bookworm-slim}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-hbox_forms}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-hbox_forms}?schema=public
+      # Sans ces deux secrets l'app demarre mais ALTCHA (donc toute soumission) echoue, ou les
+      # webhooks partent non signes : on refuse de demarrer plutot que de deployer a moitie.
+      WEBHOOK_SIGNING_SECRET: ${WEBHOOK_SIGNING_SECRET:?WEBHOOK_SIGNING_SECRET requis}
+      ALTCHA_HMAC_KEY: ${ALTCHA_HMAC_KEY:?ALTCHA_HMAC_KEY requis}
+      WEBHOOK_ALLOWED_HOSTS: ${WEBHOOK_ALLOWED_HOSTS:-}
+      UPLOAD_DIR: /app/data/uploads
+      UPLOAD_MAX_BYTES: ${UPLOAD_MAX_BYTES:-}
+      FORMS_PUBLIC_URL: ${FORMS_PUBLIC_URL:-}
+      # Sites autorises a integrer /embed/<slug> (docs/embed.md). Vide : tout site (frame-ancestors *).
+      EMBED_ALLOWED_ORIGINS: ${EMBED_ALLOWED_ORIGINS:-}
+      OUTBOX_RUN_TOKEN: ${OUTBOX_RUN_TOKEN:?OUTBOX_RUN_TOKEN requis}
+      FORMS_THEME: ${FORMS_THEME:-hbox}
+      # Modules extra proposes dans les editeurs (identifiants separes par des virgules ; vide : aucun).
+      TRAMEFORMS_EXTRA_WIDGETS: ${TRAMEFORMS_EXTRA_WIDGETS:-}
+      # Connecteur Brevo (vide : désactivé). Voir docs/brevo-connecteur.md.
+      # En production, ajouter api.brevo.com à WEBHOOK_ALLOWED_HOSTS.
+      BREVO_API_KEY: ${BREVO_API_KEY:-}
+      BREVO_ATTRIBUTS: ${BREVO_ATTRIBUTS:-}
+      BREVO_LIST_IDS: ${BREVO_LIST_IDS:-}
+      # E-mails de confirmation / notification (docs/emails-confirmation.md). Vides = aucun e-mail.
+      BREVO_SENDER_EMAIL: ${BREVO_SENDER_EMAIL:-}
+      BREVO_SENDER_NAME: ${BREVO_SENDER_NAME:-}
+      # Connecteur Twenty (vide : désactivé). Voir docs/twenty-connecteur.md.
+      TWENTY_WEBHOOK_URL: ${TWENTY_WEBHOOK_URL:-}
+      TWENTY_WEBHOOK_SECRET: ${TWENTY_WEBHOOK_SECRET:-}
+      TWENTY_WEBHOOK_SECRET_PREVIOUS: ${TWENTY_WEBHOOK_SECRET_PREVIOUS:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:-}
+      ADMIN_SESSION_SECRET: ${ADMIN_SESSION_SECRET:-}
+    volumes:
+      - uploads:/app/data/uploads
+    # Par defaut l'app n'ecoute que sur la boucle locale de l'hote : en staging/production elle est
+    # exposee par le reverse proxy (Traefik). BIND_ADDR=0.0.0.0 seulement si c'est voulu.
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:${PORT:-3000}:3000"
+    # Le HEALTHCHECK vient du Dockerfile (GET /api/health : app + base).
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Cron leger : rejoue les livraisons en attente et purge les pieces jointes orphelines.
+  # Chaque appel ecrit une ligne : « outbox/run OK » (HTTP 2xx) ou « outbox/run en echec » (401
+  # jeton errone, 5xx, app injoignable). Des logs vides signifient que la boucle ne tourne pas.
+  # Appels sequentiels, chacun attendu jusqu'a 900 s, plus qu'un lot complet (20 livraisons x 30 s,
+  # src/lib/outbox.ts) : un appel ne recouvre jamais le precedent. L'app refuse en plus un second
+  # lot simultane et prend chaque livraison atomiquement (bail).
+  cron:
+    image: alpine:3.20
+    restart: unless-stopped
+    environment:
+      OUTBOX_RUN_TOKEN: ${OUTBOX_RUN_TOKEN:?OUTBOX_RUN_TOKEN requis}
+    # CONTRAT : liste YAML + bloc litteral (|), une commande complete par ligne physique, et tous
+    # les arguments d'un appel (ici « -H ») sur la ligne de cet appel. Ne pas replier le bloc
+    # (command: >) : il conserve le retour a la ligne devant une ligne plus indentee, ce qui
+    # separait curl de son en-tete d'autorisation — appel sans jeton (401 a chaque passage) et
+    # « sh: -H: not found », donc aucune livraison rejouee (recette Docker du 2026-12-03).
+    # verify-zztest.sh controle la commande rendue par Compose avant tout build.
+    command:
+      - sh
+      - -c
+      - |
+        apk add --no-cache curl >/dev/null 2>&1 && while true; do
+          if curl -sS -f -m 900 -X POST http://app:3000/api/outbox/run -H "Authorization: Bearer $$OUTBOX_RUN_TOKEN" >/dev/null; then
+            echo "$$(date -u +%FT%TZ) outbox/run OK"
+          else
+            echo "$$(date -u +%FT%TZ) outbox/run en echec" >&2
+          fi
+          sleep 60
+        done
+    depends_on:
+      app:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  uploads:

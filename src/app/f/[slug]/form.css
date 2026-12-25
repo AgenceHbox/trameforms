@@ -1,0 +1,1913 @@
+/* Page publique d'un formulaire : charte de l'espace (variables --tf-* posées par page.tsx via
+   themeStyle, moteur Workspace.theme / parseTheme / garde de contraste serveur) appliquée sur une
+   base autonome. Phase 3, lot 5 : /f et /embed ne chargent PLUS Bootstrap — les gabarits Form.io
+   (@formio/bootstrap, templates bootstrap5) émettent des classes Bootstrap, et la section « Base
+   autonome » ci-dessous fournit les primitives correspondantes, scopées sous .tf-page et pilotées
+   par les variables du thème. Seul le CSS propre du renderer Form.io (formio.form.min.css :
+   choices.js, datagrid, editgrid, dialogues…) est conservé. Mobile d'abord (360 px).
+   Socle neutre (Phase 2 de la refonte visuelle) : la peau « Aurore » est retirée, la structure, les
+   widgets et l'accessibilité restent ; la géométrie reste celle du socle neutre (rayons
+   --radius-*), la charte de l'espace ne change que couleurs et polices. Chargé hors couche sur /f
+   et /embed, dans la couche « trameforms » côté admin (admin.css) : l'aperçu du brouillon, qui a
+   Bootstrap en couche « thirdparty », lit les mêmes règles et reste fidèle à la page publique.
+   Les !important qui doivent battre des utilitaires vivent dans form-priorite.css. */
+
+.tf-page {
+  min-height: 100vh;
+  overflow-x: clip;
+  background: var(--tf-bg);
+  color: var(--tf-text);
+  font-family: var(--tf-font);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* ============================================================================================
+   Base autonome (Phase 3, lot 5) — remplace les primitives que Bootstrap 5 apportait aux gabarits
+   Form.io sur /f et /embed. Tout est scopé sous .tf-page : le canevas du builder (dans .tf-admin,
+   qui garde Bootstrap) n'est pas touché. Couleurs : variables du thème (--tf-*) et jetons
+   sémantiques de globals.css ; géométrie : socle neutre (--radius-*). Les règles de cette section
+   précèdent les règles historiques du fichier, qui les surchargent à spécificité égale.
+   ============================================================================================ */
+
+/* --- Mini-reboot scopé (le reboot Bootstrap n'est plus chargé) --- */
+.tf-page h1,
+.tf-page h2,
+.tf-page h3,
+.tf-page h4,
+.tf-page h5,
+.tf-page h6 {
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.tf-page h1 { font-size: 2rem; }
+.tf-page h2 { font-size: 1.75rem; }
+.tf-page h3 { font-size: 1.5rem; }
+.tf-page h4 { font-size: 1.25rem; }
+.tf-page h5 { font-size: 1.125rem; }
+.tf-page h6 { font-size: 1rem; }
+.tf-page p {
+  margin-top: 0;
+  margin-bottom: 1rem;
+}
+.tf-page ul,
+.tf-page ol,
+.tf-page dl {
+  margin-top: 0;
+  margin-bottom: 1rem;
+}
+.tf-page ul,
+.tf-page ol {
+  padding-left: 2rem;
+}
+.tf-page fieldset {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.tf-page legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.tf-page legend + * {
+  clear: both;
+}
+.tf-page button,
+.tf-page input,
+.tf-page optgroup,
+.tf-page select,
+.tf-page textarea {
+  margin: 0;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+.tf-page img,
+.tf-page svg {
+  vertical-align: middle;
+}
+.tf-page table {
+  caption-side: bottom;
+  border-collapse: collapse;
+}
+.tf-page th {
+  text-align: inherit;
+}
+.tf-page [hidden] {
+  display: none !important;
+}
+.tf-page hr {
+  margin: 1rem 0;
+  border: 0;
+  border-top: 1px solid var(--tf-border);
+  opacity: 1;
+}
+.tf-page a {
+  color: var(--tf-accent-text);
+  text-decoration: underline;
+}
+
+/* --- Grille (row / col / col-{bp}-{1..12} / offset-*) : sous-ensemble de Bootstrap 5 --- */
+.tf-page .row {
+  --tf-gutter-x: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  margin-right: calc(var(--tf-gutter-x) * -0.5);
+  margin-left: calc(var(--tf-gutter-x) * -0.5);
+}
+.tf-page .row > * {
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 100%;
+  padding-right: calc(var(--tf-gutter-x) * 0.5);
+  padding-left: calc(var(--tf-gutter-x) * 0.5);
+}
+.tf-page .col {
+  flex: 1 0 0%;
+}
+.tf-page .col-1 { flex: 0 0 auto; width: 8.33333333%; }
+.tf-page .col-2 { flex: 0 0 auto; width: 16.66666667%; }
+.tf-page .col-3 { flex: 0 0 auto; width: 25%; }
+.tf-page .col-4 { flex: 0 0 auto; width: 33.33333333%; }
+.tf-page .col-5 { flex: 0 0 auto; width: 41.66666667%; }
+.tf-page .col-6 { flex: 0 0 auto; width: 50%; }
+.tf-page .col-7 { flex: 0 0 auto; width: 58.33333333%; }
+.tf-page .col-8 { flex: 0 0 auto; width: 66.66666667%; }
+.tf-page .col-9 { flex: 0 0 auto; width: 75%; }
+.tf-page .col-10 { flex: 0 0 auto; width: 83.33333333%; }
+.tf-page .col-11 { flex: 0 0 auto; width: 91.66666667%; }
+.tf-page .col-12 { flex: 0 0 auto; width: 100%; }
+.tf-page .offset-0 { margin-left: 0; }
+.tf-page .offset-1 { margin-left: 8.33333333%; }
+.tf-page .offset-2 { margin-left: 16.66666667%; }
+.tf-page .offset-3 { margin-left: 25%; }
+.tf-page .offset-4 { margin-left: 33.33333333%; }
+.tf-page .offset-5 { margin-left: 41.66666667%; }
+.tf-page .offset-6 { margin-left: 50%; }
+.tf-page .offset-7 { margin-left: 58.33333333%; }
+.tf-page .offset-8 { margin-left: 66.66666667%; }
+.tf-page .offset-9 { margin-left: 75%; }
+.tf-page .offset-10 { margin-left: 83.33333333%; }
+.tf-page .offset-11 { margin-left: 91.66666667%; }
+@media (min-width: 576px) {
+  .tf-page .col-sm-1 { flex: 0 0 auto; width: 8.33333333%; }
+  .tf-page .col-sm-2 { flex: 0 0 auto; width: 16.66666667%; }
+  .tf-page .col-sm-3 { flex: 0 0 auto; width: 25%; }
+  .tf-page .col-sm-4 { flex: 0 0 auto; width: 33.33333333%; }
+  .tf-page .col-sm-5 { flex: 0 0 auto; width: 41.66666667%; }
+  .tf-page .col-sm-6 { flex: 0 0 auto; width: 50%; }
+  .tf-page .col-sm-7 { flex: 0 0 auto; width: 58.33333333%; }
+  .tf-page .col-sm-8 { flex: 0 0 auto; width: 66.66666667%; }
+  .tf-page .col-sm-9 { flex: 0 0 auto; width: 75%; }
+  .tf-page .col-sm-10 { flex: 0 0 auto; width: 83.33333333%; }
+  .tf-page .col-sm-11 { flex: 0 0 auto; width: 91.66666667%; }
+  .tf-page .col-sm-12 { flex: 0 0 auto; width: 100%; }
+  .tf-page .offset-sm-0 { margin-left: 0; }
+  .tf-page .offset-sm-1 { margin-left: 8.33333333%; }
+  .tf-page .offset-sm-2 { margin-left: 16.66666667%; }
+  .tf-page .offset-sm-3 { margin-left: 25%; }
+  .tf-page .offset-sm-4 { margin-left: 33.33333333%; }
+  .tf-page .offset-sm-5 { margin-left: 41.66666667%; }
+  .tf-page .offset-sm-6 { margin-left: 50%; }
+  .tf-page .offset-sm-7 { margin-left: 58.33333333%; }
+  .tf-page .offset-sm-8 { margin-left: 66.66666667%; }
+  .tf-page .offset-sm-9 { margin-left: 75%; }
+  .tf-page .offset-sm-10 { margin-left: 83.33333333%; }
+  .tf-page .offset-sm-11 { margin-left: 91.66666667%; }
+}
+@media (min-width: 768px) {
+  .tf-page .col-md-1 { flex: 0 0 auto; width: 8.33333333%; }
+  .tf-page .col-md-2 { flex: 0 0 auto; width: 16.66666667%; }
+  .tf-page .col-md-3 { flex: 0 0 auto; width: 25%; }
+  .tf-page .col-md-4 { flex: 0 0 auto; width: 33.33333333%; }
+  .tf-page .col-md-5 { flex: 0 0 auto; width: 41.66666667%; }
+  .tf-page .col-md-6 { flex: 0 0 auto; width: 50%; }
+  .tf-page .col-md-7 { flex: 0 0 auto; width: 58.33333333%; }
+  .tf-page .col-md-8 { flex: 0 0 auto; width: 66.66666667%; }
+  .tf-page .col-md-9 { flex: 0 0 auto; width: 75%; }
+  .tf-page .col-md-10 { flex: 0 0 auto; width: 83.33333333%; }
+  .tf-page .col-md-11 { flex: 0 0 auto; width: 91.66666667%; }
+  .tf-page .col-md-12 { flex: 0 0 auto; width: 100%; }
+  .tf-page .offset-md-0 { margin-left: 0; }
+  .tf-page .offset-md-1 { margin-left: 8.33333333%; }
+  .tf-page .offset-md-2 { margin-left: 16.66666667%; }
+  .tf-page .offset-md-3 { margin-left: 25%; }
+  .tf-page .offset-md-4 { margin-left: 33.33333333%; }
+  .tf-page .offset-md-5 { margin-left: 41.66666667%; }
+  .tf-page .offset-md-6 { margin-left: 50%; }
+  .tf-page .offset-md-7 { margin-left: 58.33333333%; }
+  .tf-page .offset-md-8 { margin-left: 66.66666667%; }
+  .tf-page .offset-md-9 { margin-left: 75%; }
+  .tf-page .offset-md-10 { margin-left: 83.33333333%; }
+  .tf-page .offset-md-11 { margin-left: 91.66666667%; }
+}
+@media (min-width: 992px) {
+  .tf-page .col-lg-1 { flex: 0 0 auto; width: 8.33333333%; }
+  .tf-page .col-lg-2 { flex: 0 0 auto; width: 16.66666667%; }
+  .tf-page .col-lg-3 { flex: 0 0 auto; width: 25%; }
+  .tf-page .col-lg-4 { flex: 0 0 auto; width: 33.33333333%; }
+  .tf-page .col-lg-5 { flex: 0 0 auto; width: 41.66666667%; }
+  .tf-page .col-lg-6 { flex: 0 0 auto; width: 50%; }
+  .tf-page .col-lg-7 { flex: 0 0 auto; width: 58.33333333%; }
+  .tf-page .col-lg-8 { flex: 0 0 auto; width: 66.66666667%; }
+  .tf-page .col-lg-9 { flex: 0 0 auto; width: 75%; }
+  .tf-page .col-lg-10 { flex: 0 0 auto; width: 83.33333333%; }
+  .tf-page .col-lg-11 { flex: 0 0 auto; width: 91.66666667%; }
+  .tf-page .col-lg-12 { flex: 0 0 auto; width: 100%; }
+}
+@media (min-width: 1200px) {
+  .tf-page .col-xl-1 { flex: 0 0 auto; width: 8.33333333%; }
+  .tf-page .col-xl-2 { flex: 0 0 auto; width: 16.66666667%; }
+  .tf-page .col-xl-3 { flex: 0 0 auto; width: 25%; }
+  .tf-page .col-xl-4 { flex: 0 0 auto; width: 33.33333333%; }
+  .tf-page .col-xl-5 { flex: 0 0 auto; width: 41.66666667%; }
+  .tf-page .col-xl-6 { flex: 0 0 auto; width: 50%; }
+  .tf-page .col-xl-7 { flex: 0 0 auto; width: 58.33333333%; }
+  .tf-page .col-xl-8 { flex: 0 0 auto; width: 66.66666667%; }
+  .tf-page .col-xl-9 { flex: 0 0 auto; width: 75%; }
+  .tf-page .col-xl-10 { flex: 0 0 auto; width: 83.33333333%; }
+  .tf-page .col-xl-11 { flex: 0 0 auto; width: 91.66666667%; }
+  .tf-page .col-xl-12 { flex: 0 0 auto; width: 100%; }
+}
+/* col-xs-* et col-sm-offset-* sont des classes Bootstrap 3 : sans effet sous Bootstrap 5, elles
+   n'en ont pas plus ici (le composant Jour porte « col col-xs-3 », c'est .col qui s'applique). */
+
+/* --- Champs --- */
+.tf-page .form-control,
+.tf-page .form-select {
+  display: block;
+  width: 100%;
+  padding: 0.375rem 0.75rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--tf-text);
+  background-color: var(--tf-card);
+  border: 1px solid var(--tf-border);
+  border-radius: var(--radius-controle);
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+  appearance: none;
+}
+.tf-page select.form-control,
+.tf-page select.form-select {
+  appearance: auto;
+}
+.tf-page .form-control::placeholder {
+  color: var(--tf-text-muted);
+  opacity: 1;
+}
+.tf-page .form-control:disabled,
+.tf-page .form-select:disabled {
+  background-color: var(--tf-bg);
+  opacity: 1;
+}
+.tf-page .form-control[readonly] {
+  background-color: var(--tf-bg);
+}
+.tf-page .col-form-label {
+  padding-top: calc(0.375rem + 1px);
+  padding-bottom: calc(0.375rem + 1px);
+  margin-bottom: 0;
+  font-size: inherit;
+  line-height: 1.5;
+}
+.tf-page .form-text,
+.tf-page .help-block {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.875em;
+  color: var(--tf-text-muted);
+}
+.tf-page .invalid-feedback {
+  display: none;
+  width: 100%;
+  margin-top: 0.25rem;
+  font-size: 0.875em;
+  color: var(--danger-text);
+}
+/* Form.io affiche les erreurs en posant .has-error sur un ancêtre (sa propre feuille le montre
+   déjà) ; le repli ci-dessous couvre les gabarits sans cette règle. */
+.tf-page .has-error .invalid-feedback,
+.tf-page .is-invalid ~ .invalid-feedback {
+  display: block;
+}
+.tf-page .has-error .form-control,
+.tf-page .has-error .form-select {
+  border-color: var(--danger);
+}
+.tf-page .required-star {
+  margin-left: 0.25rem;
+  color: var(--danger-text);
+}
+
+/* Cases et boutons radio (mécanique Bootstrap 5 : input flottant à gauche du libellé) */
+.tf-page .form-check {
+  display: block;
+  min-height: 1.5rem;
+  padding-left: 1.5em;
+  margin-bottom: 0.125rem;
+}
+.tf-page .form-check .form-check-input {
+  float: left;
+  margin-left: -1.5em;
+}
+.tf-page .form-check-input {
+  width: 1em;
+  height: 1em;
+  margin-top: 0.25em;
+  vertical-align: top;
+  appearance: none;
+  background-color: var(--tf-card);
+  border: 1px solid var(--tf-border);
+  transition: background-color 0.15s ease-in-out, border-color 0.15s ease-in-out;
+}
+.tf-page .form-check-input[type="checkbox"] {
+  border-radius: 0.25em;
+}
+.tf-page .form-check-input[type="radio"] {
+  border-radius: 50%;
+}
+.tf-page .form-check-input:checked {
+  background-color: var(--tf-action);
+  border-color: var(--tf-action);
+}
+.tf-page .form-check-input:checked[type="checkbox"] {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+}
+.tf-page .form-check-input:checked[type="radio"] {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='2' fill='%23fff'/%3e%3c/svg%3e");
+}
+.tf-page .form-check-input:disabled {
+  opacity: 0.5;
+}
+.tf-page .form-check-input:disabled ~ .form-check-label {
+  color: var(--tf-text-muted);
+}
+.tf-page .form-radio,
+.tf-page .radio,
+.tf-page .checkbox {
+  position: relative;
+  display: block;
+}
+
+/* Groupes d'addons (préfixe / suffixe d'un champ) */
+.tf-page .input-group {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  width: 100%;
+}
+.tf-page .input-group > .form-control,
+.tf-page .input-group > .form-select {
+  position: relative;
+  flex: 1 1 auto;
+  width: 1%;
+  min-width: 0;
+}
+.tf-page .input-group-text {
+  display: flex;
+  align-items: center;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--tf-text-muted);
+  text-align: center;
+  white-space: nowrap;
+  background-color: var(--surface-2);
+  border: 1px solid var(--tf-border);
+  border-radius: var(--radius-controle);
+}
+.tf-page .input-group > :first-child {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.tf-page .input-group > :last-child {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.tf-page .form-floating {
+  position: relative;
+}
+
+/* --- Boutons --- */
+.tf-page .btn {
+  display: inline-block;
+  padding: 0.375rem 0.75rem;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--tf-text);
+  text-align: center;
+  text-decoration: none;
+  vertical-align: middle;
+  cursor: pointer;
+  user-select: none;
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-btn);
+  transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out,
+    border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+.tf-page .btn:disabled,
+.tf-page .btn.disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+.tf-page .btn-primary {
+  color: var(--on-accent);
+  background-color: var(--tf-action);
+  border-color: var(--tf-action);
+}
+.tf-page .btn-primary:hover {
+  color: var(--on-accent);
+  background-color: var(--tf-action-hover);
+  border-color: var(--tf-action-hover);
+}
+.tf-page .btn-primary:active {
+  color: var(--on-accent);
+  background-color: var(--tf-action-hover);
+  border-color: var(--tf-action-hover);
+}
+.tf-page .btn-secondary,
+.tf-page .btn-light,
+.tf-page .btn-default {
+  color: var(--tf-text);
+  background-color: var(--tf-card);
+  border-color: var(--tf-border);
+}
+.tf-page .btn-secondary:hover,
+.tf-page .btn-light:hover,
+.tf-page .btn-default:hover {
+  color: var(--tf-text);
+  background-color: var(--tf-bg);
+  border-color: var(--tf-border);
+}
+.tf-page .btn-danger {
+  color: var(--on-accent);
+  background-color: var(--danger);
+  border-color: var(--danger);
+}
+.tf-page .btn-danger:hover {
+  color: var(--on-accent);
+  background-color: var(--danger-text);
+  border-color: var(--danger-text);
+}
+.tf-page .btn-success {
+  color: var(--on-accent);
+  background-color: var(--success);
+  border-color: var(--success);
+}
+.tf-page .btn-warning {
+  color: var(--on-accent);
+  background-color: var(--warning);
+  border-color: var(--warning);
+}
+.tf-page .btn-outline-primary {
+  color: var(--tf-action);
+  background-color: transparent;
+  border-color: var(--tf-action);
+}
+.tf-page .btn-outline-primary:hover {
+  color: var(--on-accent);
+  background-color: var(--tf-action);
+  border-color: var(--tf-action);
+}
+.tf-page .btn-sm {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+  border-radius: var(--radius-sm);
+}
+.tf-page .btn-xs,
+.tf-page .btn-xxs {
+  padding: 0.125rem 0.375rem;
+  font-size: 0.75rem;
+  border-radius: var(--radius-sm);
+}
+.tf-page .btn-group {
+  display: inline-flex;
+  vertical-align: middle;
+}
+.tf-page .btn-group > .btn {
+  border-radius: 0;
+}
+.tf-page .btn-group > .btn:first-child {
+  border-top-left-radius: var(--radius-btn);
+  border-bottom-left-radius: var(--radius-btn);
+}
+.tf-page .btn-group > .btn:last-child {
+  border-top-right-radius: var(--radius-btn);
+  border-bottom-right-radius: var(--radius-btn);
+}
+
+/* --- Cartes, panneaux, wells --- */
+.tf-page .card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--tf-text);
+  overflow-wrap: anywhere;
+  background-color: var(--tf-card);
+  border: 1px solid var(--tf-border);
+  border-radius: var(--radius-lg);
+}
+.tf-page .card-body {
+  flex: 1 1 auto;
+  padding: 1rem;
+}
+.tf-page .card-header {
+  padding: 0.75rem 1rem;
+  margin-bottom: 0;
+  font-weight: 600;
+  background-color: var(--surface-2);
+  border-bottom: 1px solid var(--tf-border);
+}
+.tf-page .card-header:first-child {
+  border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
+}
+.tf-page .card-title {
+  margin-bottom: 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.tf-page .panel {
+  margin-bottom: 1rem;
+  background-color: var(--tf-card);
+  border: 1px solid var(--tf-border);
+  border-radius: var(--radius-lg);
+}
+
+/* --- Alertes --- */
+.tf-page .alert {
+  position: relative;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+}
+.tf-page .alert-success {
+  color: var(--success-text);
+  background-color: var(--success-soft);
+  border-color: color-mix(in srgb, var(--success) 30%, transparent);
+}
+.tf-page .alert-warning {
+  color: var(--warning-text);
+  background-color: var(--warning-soft);
+  border-color: color-mix(in srgb, var(--warning) 30%, transparent);
+}
+.tf-page .alert-info {
+  color: var(--info-text);
+  background-color: var(--info-soft);
+  border-color: color-mix(in srgb, var(--info) 30%, transparent);
+}
+
+/* --- Listes --- */
+.tf-page .list-group {
+  display: flex;
+  flex-direction: column;
+  padding-left: 0;
+  margin-bottom: 0;
+  border-radius: var(--radius-md);
+}
+.tf-page .list-group-item {
+  position: relative;
+  display: block;
+  padding: 0.5rem 1rem;
+  color: var(--tf-text);
+  text-decoration: none;
+  background-color: var(--tf-card);
+  border: 1px solid var(--tf-border);
+}
+.tf-page .list-group-item:first-child {
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+}
+.tf-page .list-group-item:last-child {
+  border-bottom-right-radius: inherit;
+  border-bottom-left-radius: inherit;
+}
+.tf-page .list-group-item + .list-group-item {
+  border-top-width: 0;
+}
+.tf-page .list-group-header,
+.tf-page .list-group-footer {
+  padding: 0.5rem 1rem;
+  font-weight: 600;
+  background-color: var(--surface-2);
+  border: 1px solid var(--tf-border);
+}
+.tf-page .list-group-striped .list-group-item:nth-of-type(odd) {
+  background-color: var(--surface-2);
+}
+.tf-page .list-inline {
+  padding-left: 0;
+  list-style: none;
+}
+
+/* --- Tableaux --- */
+.tf-page .table {
+  width: 100%;
+  margin-bottom: 1rem;
+  font-size: 0.9375rem;
+  color: var(--tf-text);
+  vertical-align: top;
+  border-color: var(--tf-border);
+}
+.tf-page .table > thead {
+  vertical-align: bottom;
+}
+.tf-page .table th,
+.tf-page .table td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--tf-border);
+  vertical-align: top;
+}
+.tf-page .table > thead th {
+  font-weight: 600;
+  text-align: left;
+  border-bottom-width: 2px;
+}
+.tf-page .formio-component .table {
+  margin-bottom: 0;
+}
+.tf-page .table-bordered th,
+.tf-page .table-bordered td {
+  border: 1px solid var(--tf-border);
+}
+.tf-page .table-striped tbody tr:nth-of-type(odd) {
+  background-color: var(--surface-2);
+}
+.tf-page .table-responsive {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* --- Pagination (la feuille Form.io colore .page-link en dur : ces règles, plus spécifiques,
+   la remettent aux couleurs du thème) --- */
+.tf-page .formio-form .pagination {
+  display: flex;
+  flex-wrap: wrap;
+  padding-left: 0;
+  margin: 1rem 0 0;
+  list-style: none;
+  gap: 0.25rem;
+}
+.tf-page .formio-form .pagination .page-link {
+  position: relative;
+  display: block;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.875rem;
+  color: var(--tf-action);
+  text-decoration: none;
+  background-color: var(--tf-card);
+  border: 1px solid var(--tf-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.tf-page .formio-form .pagination .page-link:hover {
+  color: var(--tf-action-hover);
+  background-color: var(--tf-bg);
+}
+.tf-page .formio-form .pagination .page-item.active .page-link {
+  color: var(--on-accent);
+  background-color: var(--tf-action);
+  border-color: var(--tf-action);
+}
+.tf-page .formio-form .pagination .page-item.disabled .page-link {
+  color: var(--tf-text-muted);
+  pointer-events: none;
+  background-color: var(--tf-card);
+}
+
+/* --- Onglets (composant Tabs) --- */
+.tf-page .nav {
+  display: flex;
+  flex-wrap: wrap;
+  padding-left: 0;
+  margin-bottom: 0;
+  list-style: none;
+}
+.tf-page .nav-link {
+  display: block;
+  padding: 0.5rem 1rem;
+  font: inherit;
+  color: var(--tf-action);
+  text-decoration: none;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.tf-page .nav-link:hover {
+  color: var(--tf-action-hover);
+}
+.tf-page .nav-link.active {
+  color: var(--tf-text);
+  font-weight: 600;
+}
+.tf-page .nav-tabs {
+  border-bottom: 1px solid var(--tf-border);
+}
+.tf-page .nav-tabs .nav-link {
+  margin-bottom: -1px;
+  border: 1px solid transparent;
+  border-top-left-radius: var(--radius-sm);
+  border-top-right-radius: var(--radius-sm);
+}
+.tf-page .nav-tabs .nav-link.active {
+  color: var(--tf-text);
+  background-color: var(--tf-card);
+  border-color: var(--tf-border) var(--tf-border) var(--tf-card);
+}
+.tf-page .nav-pills .nav-link.active {
+  color: var(--on-accent);
+  background-color: var(--tf-action);
+}
+.tf-page .tab-pane {
+  display: none;
+}
+.tf-page .tab-pane.active {
+  display: block;
+}
+
+/* --- Barres de progression, badges --- */
+.tf-page .progress {
+  display: flex;
+  height: 0.75rem;
+  overflow: hidden;
+  background-color: var(--surface-2);
+  border-radius: var(--radius-chip);
+}
+.tf-page .progress-bar {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  font-size: 0.75rem;
+  color: var(--on-accent);
+  text-align: center;
+  white-space: nowrap;
+  background-color: var(--tf-action);
+  transition: width 0.6s ease;
+}
+.tf-page .badge {
+  display: inline-block;
+  padding: 0.35em 0.65em;
+  font-size: 0.75em;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--on-accent);
+  text-align: center;
+  white-space: nowrap;
+  vertical-align: baseline;
+  border-radius: var(--radius-chip);
+  background-color: var(--tf-action);
+}
+.tf-page .bg-light,
+.tf-page .bg-default {
+  color: var(--tf-text);
+  background-color: var(--surface-2);
+}
+.tf-page .bg-success {
+  background-color: var(--success);
+}
+
+/* --- Utilitaires émis par les gabarits --- */
+.tf-page .text-center { text-align: center; }
+.tf-page .text-danger { color: var(--danger-text); }
+.tf-page .mb-0 { margin-bottom: 0; }
+.tf-page .mb-2 { margin-bottom: 0.5rem; }
+.tf-page .mb-3 { margin-bottom: 1rem; }
+.tf-page .mt-0 { margin-top: 0; }
+.tf-page .me-2 { margin-right: 0.5rem; }
+.tf-page .m-0 { margin: 0; }
+.tf-page .p-0 { padding: 0; }
+.tf-page .p-2 { padding: 0.5rem; }
+.tf-page .w-100 { width: 100%; }
+.tf-page .d-flex { display: flex; }
+.tf-page .d-grid { display: grid; }
+.tf-page .flex-column { flex-direction: column; }
+.tf-page .flex-fill { flex: 1 1 auto; }
+.tf-page .justify-content-center { justify-content: center; }
+.tf-page .align-self-start { align-self: flex-start; }
+.tf-page .float-end { float: right; }
+.tf-page .float-right { float: right; }
+.tf-page .pull-right { float: right; }
+.tf-page .gap-1 { gap: 0.25rem; }
+.tf-page .border { border: 1px solid var(--tf-border); }
+.tf-page .border-0 { border: 0; }
+.tf-page .lead { font-size: 1.25rem; font-weight: 300; }
+.tf-page .visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+/* Panneaux repliables (option « collapsible ») : Form.io bascule la classe .show lui-même. */
+.tf-page .collapse:not(.show) {
+  display: none;
+}
+.tf-page .collapsing {
+  height: 0;
+  overflow: hidden;
+  transition: height 0.35s ease;
+}
+/* Vidéo responsive (composant Vidéo) */
+.tf-page .video-container {
+  position: relative;
+  height: 0;
+  padding-bottom: 56.25%;
+  overflow: hidden;
+  max-width: 100%;
+}
+.tf-page .video-container iframe,
+.tf-page .video-container video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* En-tête : logo du client sur un filet de couleur d'accent */
+.tf-header {
+  display: flex;
+  justify-content: center;
+  padding: 0.75rem 1rem;
+  background: var(--tf-card);
+  border-top: 4px solid var(--tf-accent);
+  border-bottom: 1px solid var(--tf-border);
+}
+.tf-header a {
+  display: inline-flex;
+  color: var(--tf-action);
+}
+.tf-logo {
+  display: block;
+  width: auto;
+  height: 44px;
+  max-width: 100%;
+}
+.tf-brand-name {
+  font-family: var(--tf-font-title);
+  font-weight: 700;
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.tf-main {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 1rem 0.75rem 3rem;
+}
+
+.tf-card {
+  background: var(--tf-card);
+  border: 1px solid var(--tf-border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem 1rem 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .tf-main {
+    padding: 2rem 1.5rem 4rem;
+  }
+  .tf-card {
+    padding: 2rem 2.5rem 2.25rem;
+  }
+  .tf-logo {
+    height: 54px;
+  }
+}
+
+/* Indicateur d'étape (remplace le fil d'Ariane Formio) */
+.tf-steps {
+  margin-bottom: 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--tf-accent-text);
+}
+.tf-steps-text {
+  margin: 0;
+}
+.tf-steps-bar {
+  height: 6px;
+  margin-top: 0.375rem;
+  background: var(--tf-border);
+  border-radius: var(--radius-chip);
+  overflow: hidden;
+}
+.tf-steps-bar > div {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--tf-accent);
+  transition: width 0.25s ease;
+}
+.tf-page nav[aria-label="Wizard navigation"] {
+  display: none;
+}
+
+/* Titres et textes repris de Jotform (balises HTML importées) */
+.tf-page .formio-form h1,
+.tf-page .formio-form h2,
+.tf-page .formio-form h3 {
+  font-family: var(--tf-font-title);
+  font-weight: 700;
+  color: var(--tf-text);
+  line-height: 1.25;
+}
+.tf-page .formio-form h1,
+.tf-page .formio-form h2 {
+  font-size: 1.375rem;
+  margin: 0 0 1rem;
+}
+.tf-page .formio-form h3 {
+  font-size: 1.125rem;
+  margin: 1.5rem 0 0.75rem;
+  padding-bottom: 0.375rem;
+  border-bottom: 2px solid var(--tf-accent);
+}
+@media (min-width: 640px) {
+  .tf-page .formio-form h1,
+  .tf-page .formio-form h2 {
+    font-size: 1.625rem;
+  }
+}
+.tf-page .formio-form p,
+.tf-page .formio-form li {
+  overflow-wrap: anywhere;
+}
+.tf-page .formio-form img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Champs */
+.tf-page .formio-component {
+  margin-bottom: 1.125rem;
+}
+.tf-page .col-form-label,
+.tf-page .form-check-label,
+.tf-page label {
+  color: var(--tf-text);
+}
+.tf-page .col-form-label,
+.tf-page .formio-component > label {
+  font-weight: 600;
+  padding-bottom: 0.25rem;
+}
+.tf-page .form-control,
+.tf-page .form-select,
+.tf-page .choices__inner {
+  min-height: 44px;
+  font-size: 1rem; /* 16 px : évite le zoom automatique sur iOS */
+  color: var(--tf-text);
+  /* Bordure de champ renforcée : ≥ 3:1 sur fond blanc (WCAG 1.4.11), même valeur que l'admin. */
+  border-color: #6c757d;
+}
+.tf-page textarea.form-control {
+  min-height: 6rem;
+}
+/* Focus clavier toujours visible : contour net en couleur d'action (contraste AA), l'ombre
+   colorée ne fait qu'accompagner — jamais d'outline:none sans remplacement. */
+.tf-page .form-control:focus,
+.tf-page .form-select:focus,
+.tf-page .form-check-input:focus,
+.tf-page .btn:focus-visible {
+  border-color: var(--tf-action);
+  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--tf-action) 30%, transparent);
+  outline: 2px solid var(--tf-action);
+  outline-offset: 1px;
+}
+.tf-page .form-check {
+  min-height: 1.75rem;
+  margin-bottom: 0.25rem;
+}
+.tf-page .form-check-input {
+  width: 1.2em;
+  height: 1.2em;
+  margin-top: 0.15em;
+  border-color: var(--input);
+}
+.tf-page .form-check-input:checked {
+  background-color: var(--tf-action);
+  border-color: var(--tf-action);
+}
+.tf-page .form-check-label {
+  padding-left: 0.25rem;
+}
+/* Couleur de .text-muted / .form-text : form-priorite.css (doit battre le !important Bootstrap). */
+.tf-page .field-required::after {
+  color: var(--danger-text);
+}
+
+/* Colonnes : empilées sous 576 px */
+@media (max-width: 575.98px) {
+  .tf-page .formio-component-columns > .row > [class*="col"] {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+}
+
+/* Erreurs */
+.tf-page .formio-error-wrapper,
+.tf-page .has-error.has-message {
+  background: var(--danger-soft);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.75rem;
+  color: inherit;
+}
+.tf-page .formio-errors .error,
+.tf-page .invalid-feedback {
+  color: var(--danger-text);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.tf-page .formio-error-wrapper .form-check-label {
+  color: var(--tf-text);
+}
+.tf-page .alert {
+  border-radius: var(--radius-sm);
+  font-size: 0.9375rem;
+}
+.tf-page .alert-danger {
+  background: var(--danger-soft);
+  border-color: color-mix(in srgb, var(--danger) 30%, transparent);
+  color: var(--danger-text);
+}
+.tf-page .alert-danger ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+}
+.tf-page .alert-danger a,
+.tf-page .alert-danger span[ref="errorRef"] {
+  color: var(--danger-text);
+}
+.tf-page .alert p {
+  margin-bottom: 0;
+}
+
+/* Boutons de navigation : Suivant / Envoyer à droite, Précédent à gauche ; empilés en mobile.
+   Les couleurs de .btn-primary sont posées dans la « Base autonome » plus haut. */
+.tf-page .formio-wizard-nav-container {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.625rem;
+  margin: 1.75rem 0 0;
+  padding: 1.25rem 0 0;
+  border-top: 1px solid var(--tf-border);
+  list-style: none;
+}
+.tf-page .formio-wizard-nav-container li {
+  margin: 0;
+}
+.tf-page .formio-wizard-nav-container .btn {
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 0.625rem 1.5rem;
+  font-weight: 700;
+  border-radius: var(--radius-btn);
+}
+.tf-page .btn-wizard-nav-previous {
+  color: var(--tf-action);
+  background-color: var(--tf-card);
+  border-color: var(--tf-border);
+}
+.tf-page .btn-wizard-nav-previous:hover {
+  color: var(--tf-action);
+  background-color: var(--tf-bg);
+  border-color: var(--tf-action);
+}
+.tf-page .btn-wizard-nav-previous:active {
+  color: var(--tf-action);
+  background-color: var(--tf-bg);
+  border-color: var(--tf-action);
+}
+@media (min-width: 576px) {
+  .tf-page .formio-wizard-nav-container {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+  .tf-page .formio-wizard-nav-container li:has(.btn-wizard-nav-previous) {
+    margin-right: auto;
+  }
+  .tf-page .formio-wizard-nav-container .btn {
+    width: auto;
+    min-width: 9rem;
+  }
+}
+/* Formulaire sur une seule page : bouton Envoyer */
+.tf-page .formio-component-submit .btn {
+  width: 100%;
+  min-height: 48px;
+  font-weight: 700;
+  border-radius: var(--radius-btn);
+}
+
+/* Anti-spam ALTCHA, inséré dans la dernière étape */
+.tf-page altcha-widget {
+  display: block;
+  margin-top: 1.5rem;
+  color-scheme: light;
+  --altcha-color-base: var(--tf-card);
+  --altcha-color-base-content: var(--tf-text);
+  --altcha-color-primary: var(--tf-action);
+  --altcha-border-color: var(--tf-border);
+  --altcha-border-radius: var(--radius-md, 6px);
+  --altcha-max-width: 100%;
+}
+
+/* Remerciement */
+.tf-done {
+  text-align: center;
+  padding: 1.5rem 0.5rem;
+}
+.tf-done-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 1rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--tf-accent);
+  color: var(--on-accent);
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+.tf-done h1 {
+  font-family: var(--tf-font-title);
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+/* Le titre reçoit le focus par script après l'envoi, il n'est pas un élément interactif. */
+.tf-done h1:focus {
+  outline: none;
+}
+.tf-done p {
+  color: var(--tf-text-muted);
+  margin: 0;
+}
+.tf-done .tf-done-message {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.tf-page .formio-form a {
+  color: var(--tf-accent-text);
+}
+
+/* Groupe à libellé masqué (nom + prénom) : l'astérisque se répète déjà sur chaque sous-champ */
+.tf-page .formio-component-label-hidden > .required-star {
+  display: none;
+}
+
+/* Blocs de texte importés de Jotform (police héritée) : form-priorite.css. */
+
+/* Liste d'erreurs : toujours visible et lisible (longs libellés repliés), mais bornée en hauteur
+   pour ne pas repousser l'étape hors de l'écran en mobile ; les liens restent atteignables au
+   clavier et par défilement. */
+.tf-page .alert-danger ul {
+  max-height: 9.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+.tf-page .alert-danger li + li {
+  margin-top: 0.25rem;
+}
+
+/* Groupe en erreur (nom + prénom) : seul le sous-champ concerné est encadré */
+.tf-page .formio-component-container.formio-error-wrapper {
+  background: none;
+  padding: 0;
+}
+
+/* Envoi tenté sans la vérification anti-robot */
+.tf-page altcha-widget.tf-altcha-missing {
+  --altcha-border-color: var(--danger);
+}
+.tf-page altcha-widget.tf-altcha-missing::after {
+  content: "Cochez « Je ne suis pas un robot » avant d'envoyer.";
+  display: block;
+  margin-top: 0.375rem;
+  color: var(--danger-text);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.tf-loading {
+  margin: 0;
+  padding: 2rem 0;
+  text-align: center;
+  color: var(--tf-text-muted);
+}
+
+/* Date en jour / mois / année : toujours sur une ligne, le mois plus large */
+.tf-page .formio-component-day .row {
+  flex-wrap: nowrap;
+  --tf-gutter-x: 0.5rem;
+}
+.tf-page .formio-component-day .row > .col {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.tf-page .formio-component-day .row > .col:has([id$="-month"]) {
+  flex-grow: 1.6;
+}
+.tf-page .formio-component-day .form-control,
+.tf-page .formio-component-day .form-select {
+  min-width: 0;
+  width: 100%;
+}
+
+/* Liste de résultats à choisir (adresse, geocomplete, liste classable) */
+.tf-etab-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 20rem;
+  overflow-y: auto;
+  border: 1px solid var(--tf-border);
+  border-radius: var(--radius-md, 6px);
+}
+.tf-etab-list li + li {
+  border-top: 1px solid var(--tf-border);
+}
+.tf-etab-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  width: 100%;
+  padding: 0.625rem 0.75rem;
+  border: 0;
+  background: var(--tf-card);
+  color: var(--tf-text);
+  text-align: left;
+  font: inherit;
+}
+.tf-etab-item:hover,
+.tf-etab-item:focus-visible {
+  background: color-mix(in srgb, var(--tf-accent) 12%, var(--tf-card));
+}
+.tf-etab-item:focus-visible,
+.tf-etab-modify:focus-visible {
+  outline: 3px solid var(--tf-action);
+  outline-offset: -3px;
+}
+.tf-etab-item-name {
+  font-weight: 600;
+}
+.tf-etab-item-details {
+  font-size: 0.8125rem;
+  color: var(--tf-text-muted);
+}
+
+/* Widgets de bibliothèque (library-widget-component.ts) : cadre isolé, hauteur posée par le composant. */
+.tf-widget {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.tf-widget-frame {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: var(--radius-sm);
+}
+.tf-widget-frame:focus-visible {
+  outline: 2px solid var(--tf-action);
+  outline-offset: 2px;
+}
+.tf-page .tf-widget-note,
+.tf-page .tf-widget-status {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--tf-text-muted);
+}
+.tf-page .tf-widget-status:empty {
+  display: none;
+}
+/* Widget hébergé ailleurs, avant que le répondant demande à le voir. */
+.tf-widget-offer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid var(--tf-border);
+  border-radius: var(--radius-md, 6px);
+  background: var(--tf-card);
+}
+.tf-widget-offer p {
+  margin: 0;
+}
+
+/* Widget carte (carte-component.ts, hbox.carte) */
+.tf-carte {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.tf-carte [hidden] {
+  display: none !important;
+}
+.tf-carte-toolbar {
+  display: flex;
+  gap: 0.375rem;
+}
+.tf-carte-zoom {
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--tf-border);
+  border-radius: var(--radius-sm);
+  background: var(--tf-card);
+  color: var(--tf-text);
+  font-size: 1.125rem;
+  line-height: 1;
+}
+.tf-carte-zoom:disabled {
+  opacity: 0.5;
+}
+.tf-carte-viewport {
+  position: relative;
+  height: 20rem;
+  overflow: hidden;
+  border: 1px solid var(--tf-border);
+  border-radius: var(--radius-md, 6px);
+  background: var(--surface-2);
+  touch-action: none;
+  cursor: crosshair;
+}
+.tf-carte-viewport:focus-visible {
+  outline: 2px solid var(--tf-accent);
+  outline-offset: 2px;
+}
+.tf-carte-viewport.tf-carte-unavailable {
+  cursor: default;
+}
+/* Une couche par fournisseur : la Google Map reçoit ses propres événements clavier. */
+.tf-carte-osm,
+.tf-carte-google {
+  position: absolute;
+  inset: 0;
+}
+/* Focus clavier visible sur la Google Map : contour rentrant (le viewport coupe le débordement),
+   plus le viseur ci-dessous. */
+.tf-carte-google:focus-visible {
+  outline: 2px solid var(--tf-action);
+  outline-offset: -2px;
+}
+.tf-carte-tiles {
+  position: absolute;
+  inset: 0;
+}
+.tf-carte-tile {
+  position: absolute;
+  width: 256px;
+  height: 256px;
+  user-select: none;
+}
+.tf-carte-marker {
+  position: absolute;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 3px solid var(--tf-card);
+  border-radius: 50%;
+  background: var(--tf-accent);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+/* Viseur : point posé par Entrée / Espace, montré seulement au focus clavier. */
+.tf-carte-viseur {
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1.5rem;
+  height: 1.5rem;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background:
+    linear-gradient(var(--tf-text), var(--tf-text)) center / 2px 100% no-repeat,
+    linear-gradient(var(--tf-text), var(--tf-text)) center / 100% 2px no-repeat;
+}
+.tf-carte-viewport:focus-visible .tf-carte-viseur,
+.tf-carte-google:focus-visible ~ .tf-carte-viseur {
+  display: block;
+}
+.tf-carte-attribution {
+  position: absolute;
+  right: 0.25rem;
+  bottom: 0.125rem;
+  margin: 0;
+  padding: 0 0.25rem;
+  border-radius: var(--radius-chip);
+  background: color-mix(in srgb, var(--tf-card) 88%, transparent);
+  font-size: 0.6875rem;
+}
+.tf-carte-value,
+.tf-carte-status {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--tf-text-muted);
+}
+.tf-carte-status.tf-carte-error {
+  color: var(--danger);
+}
+.tf-carte-retirer {
+  align-self: flex-start;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--tf-border);
+  border-radius: var(--radius-btn);
+  background: var(--tf-card);
+  color: var(--tf-text);
+  font: inherit;
+  font-size: 0.875rem;
+}
+.tf-carte-information {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--tf-text-muted);
+}
+/* Activation explicite d'OpenStreetMap : l'information précède le bouton (aucune requête avant). */
+.tf-carte-activation {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid var(--tf-border);
+  border-radius: var(--radius-md, 6px);
+  background: var(--tf-card);
+}
+.tf-carte-activation p {
+  margin: 0;
+}
+.tf-carte-politique {
+  font-size: 0.75rem;
+}
+/* Saisie manuelle : aucune requête tierce. */
+.tf-carte-manuel {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+}
+@media (min-width: 576px) {
+  .tf-carte-manuel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.tf-carte-champ {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+.tf-carte-champ-label {
+  font-size: 0.875rem;
+}
+.tf-carte-input {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--tf-border);
+  border-radius: var(--radius-sm);
+  background: var(--tf-card);
+  color: var(--tf-text);
+  font: inherit;
+  font-weight: 400;
+}
+.tf-carte-input:focus-visible {
+  border-color: var(--tf-action);
+  outline: 2px solid var(--tf-action);
+  outline-offset: 1px;
+}
+.tf-carte-input:disabled {
+  background: var(--tf-bg);
+}
+.tf-carte-adresse-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+.tf-carte-adresse-ligne .tf-carte-champ {
+  flex: 1 1 16rem;
+}
+/* Consentement Google Maps : accepter et refuser ont exactement le même poids visuel. */
+.tf-carte-consent {
+  padding: 0.75rem;
+  border: 1px solid var(--tf-border);
+  border-radius: var(--radius-md, 6px);
+  background: var(--tf-card);
+}
+.tf-carte-consent p {
+  margin: 0 0 0.75rem;
+  font-size: 0.875rem;
+}
+.tf-carte-consent .tf-carte-politique {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+}
+.tf-carte-choix-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.tf-carte-choix {
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--tf-border);
+  border-radius: var(--radius-btn);
+  background: var(--tf-card);
+  color: var(--tf-text);
+  font: inherit;
+  font-size: 0.875rem;
+}
+.tf-carte-choix:focus-visible {
+  outline: 2px solid var(--tf-accent);
+  outline-offset: 2px;
+}
+
+/* Bloc placé près du bouton d'envoi : « Vos données » replié (A4), anti-spam expliqué (A3) et
+   widget ALTCHA. Inséré hors de React, devant le bouton Envoyer (formulaire simple) ou devant la
+   navigation de la dernière étape (wizard) — jamais avant les champs. */
+.tf-page .tf-submit-block {
+  margin-top: 1.5rem;
+}
+.tf-page .tf-submit-block .tf-data-fold {
+  margin-bottom: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--tf-border);
+  border-radius: var(--radius-md, 6px);
+  background: var(--tf-card);
+  font-size: 0.875rem;
+  color: var(--tf-text-muted);
+}
+.tf-page .tf-submit-block .tf-data-fold summary {
+  font-weight: 600;
+  color: var(--tf-text);
+  cursor: pointer;
+}
+.tf-page .tf-submit-block .tf-data-fold-body {
+  margin-top: 0.5rem;
+}
+.tf-page .tf-submit-block .tf-data-fold-body p {
+  margin: 0 0 0.5rem;
+}
+.tf-page .tf-submit-block .tf-data-fold-body p:last-child {
+  margin-bottom: 0;
+}
+.tf-page .tf-submit-block .tf-data-fold-notice {
+  white-space: pre-wrap;
+}
+.tf-page .tf-submit-block .tf-antispam-note {
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+  color: var(--tf-text-muted);
+}
+.tf-page .tf-submit-block altcha-widget {
+  margin-top: 0.25rem;
+}
+
+/* Page de remerciement : délai annoncé seulement s'il est renseigné, récapitulatif des réponses. */
+.tf-done .tf-done-delay {
+  margin-top: 0.5rem;
+}
+.tf-done .tf-done-close {
+  margin-top: 1.5rem;
+}
+.tf-done .tf-recap {
+  margin: 1.5rem 0 0;
+  padding: 1rem;
+  border: 1px solid var(--tf-border);
+  border-radius: var(--radius-lg);
+  background: var(--tf-card);
+  text-align: left;
+  font-size: 0.875rem;
+}
+.tf-done .tf-recap h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+}
+.tf-done .tf-recap-list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.4rem 1rem;
+  margin: 0;
+}
+.tf-done .tf-recap-row {
+  display: contents;
+}
+.tf-done .tf-recap-row dt {
+  color: var(--tf-text-muted);
+}
+.tf-done .tf-recap-row dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Formulaire fermé (A5) : message brut + contact facultatif. */
+.tf-closed {
+  text-align: center;
+  padding: 1.5rem 0.5rem;
+}
+.tf-closed h1 {
+  font-family: var(--tf-font-title);
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0 0 0.75rem;
+}
+.tf-closed p {
+  margin: 0;
+  white-space: pre-wrap;
+  color: var(--tf-text-muted);
+}
+.tf-closed .tf-closed-contact {
+  margin-top: 0.75rem;
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Mode « une question par écran » (I5, maquette 07) : une question, une grande zone de réponse,
+   progression nommée, Retour / Continuer. Les écrans non courants sont masqués par la feuille de
+   style générée (question-mode.ts) ; ici, seulement l'habillage. Toujours clair. */
+
+/* Titre de l'écran : le libellé de la question, qui reçoit le focus à chaque changement. */
+.tf-page .tf-mono-title {
+  margin: 0.5rem 0 1.25rem;
+  font-family: var(--tf-font-title);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--tf-text);
+  overflow-wrap: anywhere;
+  scroll-margin-top: 1rem;
+}
+.tf-page .tf-mono-title:focus {
+  outline: none;
+}
+.tf-page .tf-mono-title:focus-visible {
+  outline: 2px solid var(--tf-action);
+  outline-offset: 4px;
+}
+@media (min-width: 640px) {
+  .tf-page .tf-mono-title {
+    font-size: 1.75rem;
+  }
+}
+.tf-page .tf-steps {
+  scroll-margin-top: 1rem;
+}
+
+/* Les étapes et panneaux ne sont plus que des noms : ni cadre ni en-tête (le nom est dans la
+   progression). Marges, bordure et fond (!important) : form-priorite.css. */
+.tf-page .tf-mono .formio-component-panel > .card,
+.tf-page .tf-mono .formio-component-well > .card {
+  box-shadow: none;
+}
+.tf-page .tf-mono .formio-component-panel > .card > .card-header,
+.tf-page .tf-mono .formio-component-fieldset > fieldset > legend {
+  display: none;
+}
+.tf-page .tf-mono .formio-component-panel > .card > .card-body {
+  padding: 0;
+}
+.tf-page .tf-mono .formio-component-fieldset > fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Grande zone de réponse (maquette 07 : 56 px, texte agrandi). */
+.tf-page .tf-mono .form-control,
+.tf-page .tf-mono .form-select,
+.tf-page .tf-mono .choices__inner {
+  min-height: 56px;
+  font-size: 1.125rem;
+}
+.tf-page .tf-mono textarea.form-control {
+  min-height: 9rem;
+}
+
+/* Choix (boutons radio, cases) : chaque option est une ligne entière cliquable de 56 px. */
+.tf-page .tf-mono .form-radio .form-check {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 56px;
+  margin: 0 0 0.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--tf-border);
+  border-radius: var(--radius-controle);
+  background: var(--tf-card);
+}
+.tf-page .tf-mono .form-radio .form-check:has(.form-check-input:checked) {
+  border-color: var(--tf-action);
+  box-shadow: inset 0 0 0 1px var(--tf-action);
+}
+.tf-page .tf-mono .form-radio .form-check-input {
+  float: none;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+}
+.tf-page .tf-mono .form-radio .form-check-label {
+  flex: 1;
+  padding: 0;
+  cursor: pointer;
+}
+/* Toute la ligne actionne l'option (le libellé couvre la ligne). */
+.tf-page .tf-mono .form-radio .form-check-label::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+/* Écran « Vérifiez et envoyez » : récapitulatif puis bloc d'envoi. */
+.tf-page .tf-mono-recap {
+  margin: 0 0 1.25rem;
+  padding: 1rem;
+  border: 1px solid var(--tf-border);
+  border-radius: var(--radius-lg);
+  background: var(--tf-card);
+  font-size: 0.9375rem;
+}
+.tf-page .tf-mono-recap h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.tf-page .tf-mono-recap p {
+  margin: 0;
+  color: var(--tf-text-muted);
+}
+.tf-page .tf-mono-recap .tf-recap-list {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  gap: 0.4rem 1rem;
+  margin: 0;
+}
+.tf-page .tf-mono-recap .tf-recap-row {
+  display: contents;
+}
+.tf-page .tf-mono-recap .tf-recap-row dt {
+  font-weight: 400;
+  color: var(--tf-text-muted);
+  overflow-wrap: anywhere;
+}
+.tf-page .tf-mono-recap .tf-recap-row dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 400px) {
+  /* 375 px : libellé au-dessus de la réponse, jamais de débordement. */
+  .tf-page .tf-mono-recap .tf-recap-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.125rem;
+  }
+  .tf-page .tf-mono-recap .tf-recap-row dd {
+    margin-bottom: 0.5rem;
+  }
+}
+.tf-page .tf-mono-submit .tf-submit-block {
+  margin-top: 0;
+}
+
+/* Retour / Continuer : mêmes boutons que la navigation d'étapes du mode classique ; empilés en
+   mobile (Continuer au-dessus), côte à côte au-delà de 576 px (Retour à gauche). */
+.tf-page .tf-mono-actions {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.625rem;
+  margin: 1.75rem 0 0;
+  padding: 1.25rem 0 0;
+  border-top: 1px solid var(--tf-border);
+}
+.tf-page .tf-mono-actions .btn {
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 0.625rem 1.5rem;
+  font-weight: 700;
+  border-radius: var(--radius-btn);
+}
+@media (min-width: 576px) {
+  .tf-page .tf-mono-actions {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+  .tf-page .tf-mono-actions .btn-wizard-nav-previous {
+    margin-right: auto;
+  }
+  .tf-page .tf-mono-actions .btn {
+    width: auto;
+    min-width: 9rem;
+  }
+}
+
+/* Brouillon « Reprendre plus tard » : bouton secondaire sous le formulaire, panneau du lien de
+   reprise (champ lien en lecture seule + copie). Jamais rendu en aperçu. */
+.tf-page .tf-draft-bar {
+  margin-top: 1.25rem;
+  text-align: left;
+}
+.tf-page .tf-draft-bar .tf-draft-save {
+  color: var(--tf-accent-text);
+  background-color: var(--tf-card);
+  border-color: var(--tf-border);
+  border-radius: var(--radius-btn);
+  font-size: 0.875rem;
+}
+.tf-page .tf-draft-bar .tf-draft-save:hover {
+  color: var(--tf-accent-text);
+  background-color: var(--tf-bg);
+  border-color: var(--tf-accent);
+}
+.tf-page .tf-draft-bar .tf-draft-save:active {
+  color: var(--tf-accent-text);
+  background-color: var(--tf-bg);
+  border-color: var(--tf-accent);
+}
+.tf-page .tf-draft-bar .tf-draft-save:disabled {
+  color: var(--tf-text-muted);
+  background-color: var(--tf-card);
+  border-color: var(--tf-border);
+}
+.tf-page .tf-draft-bar .tf-draft-error {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+  color: var(--danger);
+}
+.tf-page .tf-draft-bar .tf-draft-panel {
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--tf-border);
+  border-radius: var(--radius);
+  background: var(--tf-card);
+  font-size: 0.875rem;
+}
+.tf-page .tf-draft-bar .tf-draft-panel p {
+  margin: 0 0 0.5rem;
+}
+.tf-page .tf-draft-bar .tf-draft-link-row {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.tf-page .tf-draft-bar .tf-draft-link-row input {
+  flex: 1 1 16rem;
+  min-width: 0;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--tf-border);
+  border-radius: var(--radius-sm);
+  background: var(--tf-bg);
+  color: var(--tf-text);
+  font-size: 0.875rem;
+}
+.tf-page .tf-draft-bar .tf-draft-hint {
+  margin: 0.5rem 0 0;
+  color: var(--tf-text-muted);
+  font-size: 0.8125rem;
+}
+
+/* Mode contraste élevé : contour de focus systématique. Les couleurs de marque (var(--tf-*)) sont
+   remplacées par la palette système ; CanvasText garantit un contour visible sur tout élément
+   interactif, y compris là où Bootstrap pose un box-shadow qui disparaît dans ce mode. */
+@media (forced-colors: active) {
+  .tf-page .form-control:focus,
+  .tf-page .form-select:focus,
+  .tf-page .form-check-input:focus,
+  .tf-page .btn:focus-visible,
+  .tf-page .tf-etab-item:focus-visible,
+  .tf-page .tf-etab-modify:focus-visible,
+  .tf-page .tf-carte-viewport:focus-visible,
+  .tf-page .tf-carte-google:focus-visible,
+  .tf-page .tf-carte-input:focus-visible,
+  .tf-page .tf-carte-choix:focus-visible,
+  .tf-page .tf-draft-save:focus-visible,
+  .tf-page .tf-draft-link-row input:focus-visible {
+    outline: 2px solid CanvasText;
+  }
+}

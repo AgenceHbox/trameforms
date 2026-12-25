@@ -1,0 +1,33 @@
+{
+  "display": "form",
+  "components": [
+    {
+      "key": "zztest_nom",
+      "type": "textfield",
+      "input": true,
+      "label": "Nom (ZZTEST)",
+      "validate": { "required": true }
+    },
+    {
+      "key": "zztest_priorites",
+      "type": "listeClassable",
+      "input": true,
+      "label": "Classez vos priorités (ZZTEST)",
+      "options": "Premier choix ZZTEST\nDeuxième choix ZZTEST\nTroisième choix ZZTEST"
+    },
+    {
+      "key": "zztest_signature",
+      "type": "signatureDessin",
+      "input": true,
+      "label": "Signature (ZZTEST)",
+      "description": "Signez dans la zone ci-dessous."
+    },
+    {
+      "key": "submit",
+      "type": "button",
+      "action": "submit",
+      "label": "Envoyer",
+      "input": true
+    }
+  ]
+}

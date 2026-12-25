@@ -1,0 +1,39 @@
+# WordPress jetable pour les tests du plugin (run.sh). Local uniquement, données ZZTEST.
+services:
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: zztest
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 2s
+      retries: 60
+  wordpress:
+    image: wordpress:php8.3-apache
+    depends_on:
+      db: { condition: service_healthy }
+    environment: &wordpress
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: zztest
+      WORDPRESS_DEBUG: "1"
+    ports:
+      - "127.0.0.1:${ZZTEST_WP_PORT:-8099}:80"
+    volumes: &volumes
+      - wordpress:/var/www/html
+      - ../trameforms:/var/www/html/wp-content/plugins/trameforms:ro
+      - .:/tests:ro
+  cli:
+    image: wordpress:cli-php8.3
+    profiles: [cli]
+    user: "33:33"
+    environment:
+      <<: *wordpress
+      HOME: /tmp
+    volumes: *volumes
+volumes:
+  wordpress:

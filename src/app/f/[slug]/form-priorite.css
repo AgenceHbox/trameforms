@@ -1,0 +1,28 @@
+/* Déclarations !important de la page de formulaire qui doivent battre les utilitaires !important de
+   Bootstrap (.text-muted, .mb-2, .border… posés par les gabarits Form.io).
+   - Page publique (/f, /embed) : chargé hors couche juste après form.css, comme Bootstrap.
+   - Admin (builder, aperçu) : importé par admin.css dans la couche « priorite », placée AVANT
+     « thirdparty » : pour !important l'ordre des couches s'inverse, elle bat donc Bootstrap.
+   N'y mettre que des déclarations !important : une déclaration normale y perdrait contre Bootstrap
+   côté admin. */
+
+.tf-page .text-muted,
+.tf-page .form-text:not(.error) {
+  color: var(--tf-text-muted) !important;
+}
+
+/* Blocs de texte importés de Jotform : styles en ligne conservés, sauf la police */
+.tf-page .formio-component-content *,
+.tf-page .formio-component-htmlelement * {
+  font-family: inherit !important;
+}
+
+/* Mode « une question par écran » : les étapes et panneaux ne sont plus que des noms, ni cadre ni
+   marge (le panneau Form.io porte « mb-2 card border »). */
+.tf-page .tf-mono .formio-component-panel > .card,
+.tf-page .tf-mono .formio-component-well > .card {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+}

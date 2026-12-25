@@ -1,0 +1,19 @@
+{
+  "description": "Jeu de cas commun du mapping Twenty : passé à apps/twenty/src/lib/mapping.ts et à src/lib/twenty-mapping.ts (Trameforms). Les deux doivent rendre exactement ces erreurs. Données ZZTEST uniquement.",
+  "cases": [
+    { "name": "vide", "input": "", "errors": [] },
+    { "name": "objet vide", "input": {}, "errors": [] },
+    { "name": "JSON invalide", "input": "{ pas du json", "errors": ["mapping : JSON invalide"] },
+    { "name": "tableau", "input": [], "errors": ["mapping : objet attendu"] },
+    { "name": "version absente", "input": { "person": { "matchBy": "emails.primaryEmail", "fields": { "emails.primaryEmail": { "from": "email" } } } }, "errors": ["mapping.version : 1 attendu"] },
+    { "name": "champ système et clé de rapprochement", "input": { "version": 1, "person": { "matchBy": "id", "fields": { "id": { "from": "email" } } } }, "errors": ["person.fields.id : champ cible non autorisé", "person.matchBy : doit désigner un champ cible du mapping"] },
+    { "name": "relation refusée", "input": { "version": 1, "company": { "matchBy": "name", "fields": { "name": { "from": "societe" }, "accountOwnerId": { "from": "x" } } } }, "errors": ["company.fields.accountOwnerId : champ cible non autorisé"] },
+    { "name": "source invalide", "input": { "version": 1, "person": { "matchBy": "emails.primaryEmail", "fields": { "emails.primaryEmail": { "from": "e mail !" } } } }, "errors": ["person.fields.emails.primaryEmail : \"from\" invalide", "person.matchBy : doit désigner un champ cible du mapping"] },
+    { "name": "règle d'écrasement inconnue", "input": { "version": 1, "person": { "matchBy": "emails.primaryEmail", "fields": { "emails.primaryEmail": { "from": "email" }, "jobTitle": { "from": "fonction", "overwrite": "parfois" } } } }, "errors": ["person.fields.jobTitle : overwrite inconnu"] },
+    { "name": "transformation inconnue", "input": { "version": 1, "person": { "matchBy": "emails.primaryEmail", "fields": { "emails.primaryEmail": { "from": "email", "transform": "rot13" } } } }, "errors": ["person.fields.emails.primaryEmail : transform inconnue", "person.matchBy : doit désigner un champ cible du mapping"] },
+    { "name": "clé de rapprochement absente", "input": { "version": 1, "person": { "fields": { "emails.primaryEmail": { "from": "email" } } } }, "errors": ["person.matchBy : doit désigner un champ cible du mapping"] },
+    { "name": "fields absent", "input": { "version": 1, "company": { "matchBy": "name" } }, "errors": ["company.fields : objet attendu", "company.matchBy : doit désigner un champ cible du mapping"] },
+    { "name": "note mal formée", "input": { "version": 1, "note": true }, "errors": ["note : objet attendu"] },
+    { "name": "forme courte acceptée", "input": { "version": 1, "person": { "matchBy": "emails.primaryEmail", "fields": { "emails.primaryEmail": "email" } } }, "errors": [] }
+  ]
+}

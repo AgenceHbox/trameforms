@@ -1,0 +1,23 @@
+{
+  "$schema": "https://h-box.fr/trameforms/widget-manifest/v1/widget-manifest.schema.json",
+  "id": "exemple.note",
+  "version": "1.0.0",
+  "contractVersion": "^1.0",
+  "kind": "field",
+  "label": "Note de 1 à 5 (exemple)",
+  "description": "Paquet d'exemple : une note de 1 à 5 en boutons, construite en DOM par le composant. Sert à illustrer et tester l'import contrôlé ; il n'est pas au registre.",
+  "author": "H-Box",
+  "status": "specification",
+  "entry": "component.js",
+  "settings": [
+    { "key": "libelleMax", "type": "string", "label": "Libellé de la note maximale", "default": "Excellent" }
+  ],
+  "value": {
+    "schema": {
+      "type": "string",
+      "enum": ["1", "2", "3", "4", "5"],
+      "description": "Note choisie, de « 1 » à « 5 »."
+    }
+  },
+  "permissions": []
+}

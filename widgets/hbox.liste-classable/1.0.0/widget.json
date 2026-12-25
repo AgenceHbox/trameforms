@@ -1,0 +1,32 @@
+{
+  "$schema": "https://h-box.fr/trameforms/widget-manifest/v1/widget-manifest.schema.json",
+  "id": "hbox.liste-classable",
+  "version": "1.0.0",
+  "contractVersion": "^1.0",
+  "kind": "field",
+  "label": "Liste classable",
+  "description": "Laisse le répondant classer une liste d'options dans l'ordre de son choix avec des boutons Monter / Descendre.",
+  "author": "H-Box",
+  "status": "actif",
+  "entry": "src/app/f/[slug]/liste-classable-component.js",
+  "settings": [
+    {
+      "key": "options",
+      "type": "string",
+      "label": "Options à classer (une par ligne)",
+      "default": ""
+    }
+  ],
+  "value": {
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ordre"],
+      "properties": {
+        "ordre": { "type": "string", "pattern": "^[^|]+(\\|[^|]+)*$", "maxLength": 4000 }
+      }
+    }
+  },
+  "permissions": []
+}

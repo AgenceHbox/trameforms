@@ -1,0 +1,31 @@
+{
+  "display": "form",
+  "components": [
+    {
+      "key": "zztest_nom",
+      "type": "textfield",
+      "input": true,
+      "label": "Nom (ZZTEST)",
+      "validate": { "required": true }
+    },
+    {
+      "key": "q116_adresseZztest",
+      "type": "geocomplete",
+      "input": true,
+      "label": "Adresse complète",
+      "validate": { "required": true },
+      "placeholder": "Commencez à taper votre adresse",
+      "allowedCountry": "Worldwide",
+      "googleMapsKey": "",
+      "politiqueConfidentialiteUrl": "https://www.exemple.zztest/confidentialite",
+      "properties": { "jotformQid": "116", "jotformType": "control_widget", "jotformWidget": "GeoComplete" }
+    },
+    {
+      "key": "submit",
+      "type": "button",
+      "action": "submit",
+      "label": "Envoyer",
+      "input": true
+    }
+  ]
+}

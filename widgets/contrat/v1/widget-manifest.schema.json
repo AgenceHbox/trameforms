@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://h-box.fr/trameforms/widget-manifest/v1/widget-manifest.schema.json",
+  "title": "Manifeste de widget Trameforms — contrat v1",
+  "description": "Forme du fichier widget.json déclaré par l'ADR 0002 du dépôt (docs/adr/0002-contrat-widget-trameforms.md ; source : studio/widgets/adr/ADR-001-contrat-widget-trameforms.md). Le manifeste est le contrat : Trameforms valide ce schéma au dépôt et n'accorde que les permissions déclarées.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "version", "contractVersion", "kind", "label", "description", "author", "permissions"],
+  "allOf": [
+    {
+      "if": { "properties": { "runtime": { "const": "iframe" } }, "required": ["runtime"] },
+      "then": { "not": { "required": ["entry"] } },
+      "else": { "required": ["entry"] }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "display" } }, "required": ["kind"] },
+      "then": { "required": ["runtime"], "properties": { "runtime": { "const": "iframe" }, "required": { "const": false } }, "not": { "required": ["value"] } },
+      "else": { "required": ["value"] }
+    }
+  ],
+  "properties": {
+    "runtime": {
+      "type": "string",
+      "enum": ["component", "iframe"],
+      "default": "component",
+      "description": "Contrat 1.1. « component » : composant Formio revu dans Git (entry). « iframe » : widget de bibliothèque, source en base, exécuté dans un cadre isolé (docs/adr/0003-bibliotheque-de-widgets.md)."
+    },
+    "multiplePerForm": { "type": "boolean", "default": true, "description": "Contrat 1.1. Le widget peut figurer plusieurs fois dans un formulaire." },
+    "required": { "type": "boolean", "default": false, "description": "Contrat 1.1. Réponse obligatoire quand on pose le widget." },
+    "defaultLabel": { "type": "string", "minLength": 1, "description": "Contrat 1.1. Étiquette posée sur le champ (défaut : label)." },
+    "hideLabel": { "type": "boolean", "default": false, "description": "Contrat 1.1. Étiquette masquée (elle reste lue par les lecteurs d'écran)." },
+    "height": { "type": "integer", "minimum": 20, "maximum": 2000, "description": "Contrat 1.1. Hauteur initiale du cadre, en pixels." },
+    "$schema": {
+      "type": "string",
+      "description": "URL du présent schéma, pour l'autocomplétion des éditeurs."
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,38}[a-z0-9](\\.[a-z][a-z0-9-]{1,38}[a-z0-9])?$",
+      "description": "Identifiant unique, en minuscules, segmenté par des points (ex. hbox.carte-adresse). Stable : ne change jamais après publication."
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Version semver du widget lui-même."
+    },
+    "contractVersion": {
+      "type": "string",
+      "pattern": "^\\^\\d+\\.\\d+$",
+      "description": "Plage du contrat acceptée, ex. \"^1.0\". Trameforms refuse à l'installation un widget exigeant un contrat plus récent."
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["field", "display"],
+      "description": "« field » : le widget produit une valeur dans la soumission. « display » (contrat 1.1) : widget statique, sans valeur."
+    },
+    "label": { "type": "string", "minLength": 1, "description": "Nom affiché dans le builder et la palette." },
+    "description": { "type": "string", "minLength": 1, "description": "Une phrase : ce que le widget affiche ou laisse faire au visiteur." },
+    "author": { "type": "string", "minLength": 1 },
+    "entry": {
+      "type": "string",
+      "pattern": "^(?!/)(?!.*\\.\\.).+\\.js$",
+      "description": "Chemin relatif du module navigateur dans le paquet. Pas de chemin absolu ni de remontée."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["specification", "actif"],
+      "description": "« specification » : le manifeste fait foi, le code n'existe pas encore."
+    },
+    "settings": {
+      "type": "array",
+      "default": [],
+      "description": "Réglages déclaratifs affichés dans le builder, dans l'ordre du tableau ; ils figent la configuration dans le schéma du formulaire publié. Types text et color, help, showIf, disabled et hideLabel : contrat 1.1.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "type", "label"],
+        "properties": {
+          "key": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]*$" },
+          "type": { "type": "string", "enum": ["string", "number", "boolean", "select", "text", "color"] },
+          "label": { "type": "string", "minLength": 1 },
+          "default": {},
+          "help": { "type": "string", "description": "Aide affichée sous le réglage." },
+          "showIf": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["key", "equals"],
+            "properties": { "key": { "type": "string" }, "equals": { "type": ["string", "number", "boolean"] } },
+            "description": "Le réglage n'est proposé que si un réglage déclaré avant lui a cette valeur."
+          },
+          "disabled": { "type": "boolean", "description": "Réglage jamais proposé : sa valeur par défaut s'applique." },
+          "hideLabel": { "type": "boolean", "description": "Étiquette du réglage masquée à l'écran ; elle reste lue par les lecteurs d'écran." },
+          "options": { "type": "array", "items": { "type": "string" }, "description": "Obligatoire si type = select." }
+        }
+      }
+    },
+    "value": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema"],
+      "description": "Le schéma JSON Schema de la valeur soumise : validation serveur gratuite, additionalProperties: false recommandé pour qu'aucune donnée non déclarée n'entre dans la soumission.",
+      "properties": {
+        "schema": {
+          "type": "object",
+          "description": "JSON Schema (draft 2020-12) de la valeur produite par le widget, limité au sous-ensemble que le serveur applique en entier : $schema, $comment, title, description, type (object|string|number|integer|boolean), enum, properties, required, additionalProperties (booléen), minLength, maxLength, pattern, minimum, maximum. Contrat 1.1 : contentMediaType (application/json) et contentSchema pour une chaîne qui porte du JSON ; dans contentSchema seulement, type array, items et maxItems ; la chaîne est réécrite avec les clés de required d'abord, dans cet ordre. Tout autre mot-clé fait refuser le manifeste (src/lib/widgets/value-schema.ts)."
+        }
+      }
+    },
+    "permissions": {
+      "type": "array",
+      "default": [],
+      "description": "Permissions minimales, chacune justifiée en une phrase. Catalogue v1 : network:fetch, uploads:write, form:fields:read.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "raison"],
+        "properties": {
+          "id": { "type": "string", "enum": ["network:fetch", "uploads:write", "form:fields:read"] },
+          "hosts": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^[a-z0-9.-]+$" },
+            "description": "Obligatoire si id = network:fetch : les seuls hôtes joignables, en HTTPS."
+          },
+          "raison": { "type": "string", "minLength": 1, "description": "Une phrase : pourquoi le widget ne peut pas fonctionner sans cette permission." }
+        }
+      }
+    }
+  }
+}

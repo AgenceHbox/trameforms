@@ -1,0 +1,1233 @@
+/* ============================================================================
+   Landing « / » — piste C « Gazette » (Phase 3, lot 2, 19/12/2026).
+   Port fidèle de la maquette validée du projet le 18/12/2026 :
+   studio/marque/trameforms-refonte/piste-c-gazette/landing.html (+ assets/tokens.css
+   et assets/base.css, œuvre interne H-Box du 18/12/2026 ; motifs réécrits d'après des
+   sources MIT — primitives shadcn/ui — et géométrie d'icônes Lucide ISC, voir
+   sources-licences.md et THIRD-PARTY-NOTICES.md ; aucun fichier tiers copié).
+
+   Contraintes de la tâche :
+   - ZÉRO Bootstrap et ZÉRO preflight Tailwind sur « / » : ce fichier n'importe rien,
+     il ne fait que lire les variables de globals.css et pose les siennes. La couche
+     « trameforms » (déclarée dans globals.css, chargée avant) est réutilisée.
+   - Jetons Gazette : mêmes valeurs que gazetteTokens (src/lib/tokens.ts, testée) et
+     que le bloc « Jetons Gazette » de admin.css ; posés sur html:root:has(.tf-landing)
+     pour que <body> (hors du div .tf-landing) les hérite aussi, avec repli .tf-landing
+     pour un navigateur sans :has() — même motif que l'admin. Clair uniquement :
+     la maquette n'a pas de sombre (écart signalé, comme au lot 1).
+   - Noms de variables alignés sur l'application (lot 1) et non sur la maquette :
+     action = --accent, surligneur jaune = --highlight, corail = --coral / --coral-ink,
+     texte discret = --text-2 / --text-3. Le jaune n'est QU'UN surligneur (fond derrière
+     un mot-clé ou une étiquette, jamais un bouton ni un texte courant).
+   - C7 (rapport licences Phase 2a, 19/12/2026) : seule la mention « code sous licence
+     AGPL-3.0 » est autorisée sur les supports publics tant que le dépôt est privé ;
+     la phrase de la maquette qui revendiquait l'ouverture du code a été réécrite
+     dans page.tsx (bandeau « Ce que vous gardez »). Gardée hors de ce fichier et des
+     composants : toute revendication d'ouverture (voir le test landing.test.ts).
+   - Effets sobres : l'apparition au défilement de la maquette (IntersectionObserver)
+     est rendue en CSS scroll-driven (animation-timeline: view()), derrière @supports :
+     même effet visuel, zéro JavaScript, repli statique (contenu visible) si le
+     navigateur ne supporte pas, et jamais sous prefers-reduced-motion: reduce.
+   - WCAG 2.2 AA : paires de contraste = celles de gazetteTokens (testées) ; cibles
+     tactiles ≥ 24 px (44 px sur les entrées de menu et les résumé) ; focus visible
+     hérité de globals.css (anneau --ring = couleur d'action).
+   ========================================================================== */
+
+@layer trameforms {
+  /* ------------------------------------------------------------------
+     Jetons Gazette posés sur la racine de la landing (valeurs = tokens.ts).
+     ------------------------------------------------------------------ */
+  html:root:has(.tf-landing),
+  .tf-landing {
+    color-scheme: light;
+
+    --bg: #fff9f0;
+    --surface: #ffffff;
+    --surface-2: #fdf1df;
+    --surface-3: #f8e6cb;
+    --border: #eedfc8;
+    --border-strong: #dcc7a8;
+    --field: #8c7f70;
+    --text: #1e1b16;
+    --text-2: #5c5348;
+    --text-3: #6f6457;
+    --accent: #6b2d5c;
+    --accent-hover: #55234a;
+    --accent-active: #401a37;
+    --accent-soft: #f5e6f0;
+    --accent-text: #55234a;
+    --on-accent: #ffffff;
+    --second: #f26b4f;
+    --second-soft: #ffe8e1;
+    --second-text: #b3341c;
+    --success: #1d7a3e;
+    --success-soft: #e6f4ea;
+    --success-text: #156233;
+    --warning: #a35a00;
+    --warning-soft: #fff1d1;
+    --warning-text: #7a4a00;
+    --danger: #c0311a;
+    --danger-soft: #fdeae5;
+    --danger-text: #9e2814;
+    --info: #24589e;
+    --info-soft: #e6eef8;
+    --info-text: #1b4a87;
+    --sidebar: #fdf1df;
+    --sidebar-text: #1e1b16;
+    --canvas: #fdf1df;
+
+    /* Propres à la piste (maquette) : surligneur, corail, bandeau inverse. */
+    --highlight: #ffd84d;
+    --highlight-hover: #ffcd1f;
+    --coral: #f26b4f;
+    --coral-ink: #b3341c;
+    --surface-inverse: #6b2d5c;
+    --text-inverse: #fff9f0;
+
+    /* Sémantique relue par globals.css (focus, sélection) et les composants. */
+    --background: var(--bg);
+    --foreground: var(--text);
+    --card: var(--surface);
+    --card-foreground: var(--text);
+    --primary: var(--accent);
+    --primary-foreground: var(--on-accent);
+    --secondary: var(--surface-2);
+    --secondary-foreground: var(--text);
+    --muted: var(--surface-2);
+    --muted-foreground: var(--text-2);
+    --destructive: var(--danger);
+    --destructive-foreground: var(--on-accent);
+    --input: var(--field);
+    --ring: var(--accent);
+
+    /* Rayons « Gazette » : généreux (14 champs, 20 cartes, 28 panneaux, pilules). */
+    --radius: 14px;
+    --radius-xs: 6px;
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+    --radius-xl: 28px;
+    --radius-pill: 999px;
+
+    /* Fraunces (titres) + Inter (texte), auto-hébergées par le layout racine
+       (next/font/local, variables --font-fraunces / --font-inter, preload: false). */
+    --font-display: var(--font-fraunces), "Iowan Old Style", Georgia, serif;
+    --font-body: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+    /* Échelle typographique de la maquette. */
+    --fs-xs: 0.8125rem;
+    --fs-sm: 0.875rem;
+    --fs-base: 1rem;
+    --fs-md: 1.0625rem;
+    --fs-lg: 1.1875rem;
+    --fs-xl: 1.5rem;
+    --fs-2xl: 2rem;
+    --fs-3xl: 2.75rem;
+    --fs-4xl: clamp(2.6rem, 1.5rem + 4.6vw, 4.5rem);
+    --lh-tight: 1.05;
+    --lh-snug: 1.3;
+    --lh-body: 1.6;
+
+    /* Espacements (base 4 px) et respiration des sections. */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.25rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+    --space-10: 2.5rem;
+    --space-12: 3rem;
+    --space-16: 4rem;
+    --space-20: 5rem;
+    --section-y: clamp(4.5rem, 2.5rem + 7vw, 8.5rem);
+
+    /* Hauteurs de contrôle et ombres chaudes, posées, rares. */
+    --control-h: 2.5rem;
+    --control-h-lg: 3.25rem;
+    --shadow-xs: 0 1px 2px rgb(94 64 28 / 0.06);
+    --shadow-sm: 0 2px 6px -1px rgb(94 64 28 / 0.08);
+    --shadow-md: 0 10px 24px -10px rgb(94 64 28 / 0.18);
+    --shadow-lg: 0 30px 60px -24px rgb(94 64 28 / 0.3);
+
+    /* Mouvement. */
+    --dur-fast: 140ms;
+    --dur: 220ms;
+    --dur-slow: 400ms;
+    --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+
+    /* Mise en page. */
+    --container: 74rem;
+    --topbar-h: 4rem;
+  }
+
+  html:has(.tf-landing) {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  /* Évite une barre de défilement horizontale (composition du héro) ; propagé au
+     viewport, le body ne devient pas conteneur de défilement : le header sticky
+     reste relatif à la fenêtre. */
+  body:has(.tf-landing) {
+    overflow-x: hidden;
+  }
+
+  /* ------------------------------------------------------------------
+     Socle scopé (la maquette s'appuyait sur son propre reset ; globals.css
+     ne fait pas de reset universal et il n'y a pas de preflight ici).
+     ------------------------------------------------------------------ */
+  .tf-landing {
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: var(--fs-base);
+    line-height: var(--lh-body);
+    font-feature-settings: "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .tf-landing *,
+  .tf-landing *::before,
+  .tf-landing *::after {
+    box-sizing: border-box;
+  }
+
+  .tf-landing * {
+    margin: 0;
+  }
+
+  .tf-landing svg {
+    display: block;
+    max-width: 100%;
+    flex-shrink: 0;
+  }
+
+  .tf-landing button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    background: none;
+    border: 0;
+    padding: 0;
+  }
+
+  .tf-landing a {
+    color: inherit;
+  }
+
+  .tf-landing p,
+  .tf-landing h1,
+  .tf-landing h2,
+  .tf-landing h3,
+  .tf-landing h4,
+  .tf-landing li,
+  .tf-landing dd {
+    overflow-wrap: break-word;
+  }
+
+  /* ------------------------------------------------------------------
+     Accessibilité.
+     ------------------------------------------------------------------ */
+  .tf-landing .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .tf-landing .skip-link {
+    position: absolute;
+    left: var(--space-4);
+    top: -100px;
+    z-index: 1000;
+    padding: var(--space-2) var(--space-4);
+    background: var(--text);
+    color: var(--bg);
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .tf-landing .skip-link:focus {
+    top: var(--space-4);
+  }
+
+  /* ------------------------------------------------------------------
+     Typographie (signature Gazette : Fraunces sur h1/h2 et classes
+     display/h2 ; les h3 restent en Inter, comme sur la maquette).
+     ------------------------------------------------------------------ */
+  .tf-landing h1,
+  .tf-landing h2,
+  .tf-landing h3,
+  .tf-landing h4 {
+    font-weight: 600;
+    line-height: var(--lh-snug);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .tf-landing h1,
+  .tf-landing h2 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+  }
+
+  .tf-landing .display {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-4xl);
+    line-height: var(--lh-tight);
+    letter-spacing: -0.02em;
+  }
+
+  .tf-landing .h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-3xl);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .tf-landing .lead {
+    font-size: var(--fs-lg);
+    color: var(--text-2);
+    line-height: 1.5;
+    text-wrap: pretty;
+    max-width: 38rem;
+  }
+
+  .tf-landing .text-sm {
+    font-size: var(--fs-sm);
+  }
+
+  .tf-landing .muted {
+    color: var(--text-2);
+  }
+
+  .tf-landing .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--coral-ink);
+    letter-spacing: 0.01em;
+  }
+
+  .tf-landing .eyebrow::before {
+    content: "";
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--coral);
+  }
+
+  /* Surligneur éditorial : mot-clé souligné au feutre jaune (fond seulement). */
+  .tf-landing .mark {
+    background: linear-gradient(
+      transparent 58%,
+      var(--highlight) 58%,
+      var(--highlight) 92%,
+      transparent 92%
+    );
+    padding: 0 0.08em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  /* ------------------------------------------------------------------
+     Mise en page.
+     ------------------------------------------------------------------ */
+  .tf-landing .container {
+    width: min(100% - 2 * var(--space-5), var(--container));
+    margin-inline: auto;
+  }
+
+  .tf-landing .section {
+    padding-block: var(--section-y);
+  }
+
+  .tf-landing .cluster {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .tf-landing .spacer {
+    flex: 1;
+  }
+
+  .tf-landing .list-reset {
+    list-style: none;
+    padding: 0;
+  }
+
+  .tf-landing .icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .tf-landing .icon--sm {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  /* ------------------------------------------------------------------
+     Boutons (signature Gazette : pilule, graisse 600).
+     ------------------------------------------------------------------ */
+  .tf-landing .btn {
+    --btn-bg: var(--surface);
+    --btn-fg: var(--text);
+    --btn-bd: var(--border-strong);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: var(--control-h);
+    padding: 0 var(--space-5);
+    border: 1px solid var(--btn-bd);
+    border-radius: var(--radius-pill);
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color var(--dur-fast) var(--ease),
+      border-color var(--dur-fast) var(--ease),
+      color var(--dur-fast) var(--ease),
+      transform var(--dur-fast) var(--ease);
+  }
+
+  .tf-landing .btn:hover {
+    background: var(--surface-2);
+  }
+
+  .tf-landing .btn:active {
+    transform: translateY(1px);
+  }
+
+  .tf-landing .btn--primary {
+    --btn-bg: var(--accent);
+    --btn-fg: var(--on-accent);
+    --btn-bd: var(--accent);
+  }
+
+  .tf-landing .btn--primary:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+
+  .tf-landing .btn--primary:active {
+    background: var(--accent-active);
+  }
+
+  .tf-landing .btn--secondary {
+    --btn-bg: var(--surface);
+    --btn-bd: var(--text);
+  }
+
+  .tf-landing .btn--ghost {
+    --btn-bg: transparent;
+    --btn-bd: transparent;
+    color: var(--text-2);
+  }
+
+  .tf-landing .btn--ghost:hover {
+    background: var(--surface-3);
+    color: var(--text);
+  }
+
+  .tf-landing .btn--lg {
+    min-height: var(--control-h-lg);
+    padding: 0 var(--space-8);
+    font-size: var(--fs-md);
+  }
+
+  .tf-landing .btn--icon {
+    padding: 0;
+    width: var(--control-h);
+  }
+
+  .tf-landing .btn--block {
+    width: 100%;
+  }
+
+  /* ------------------------------------------------------------------
+     Badge, progression, onglets.
+     ------------------------------------------------------------------ */
+  .tf-landing .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 1.375rem;
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .tf-landing .badge--success {
+    background: var(--success-soft);
+    color: var(--success-text);
+    border-color: transparent;
+  }
+
+  .tf-landing .badge--primary {
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    border-color: transparent;
+  }
+
+  .tf-landing .badge--warning {
+    background: var(--warning-soft);
+    color: var(--warning-text);
+    border-color: transparent;
+  }
+
+  .tf-landing .badge--info {
+    background: var(--info-soft);
+    color: var(--info-text);
+    border-color: transparent;
+  }
+
+  .tf-landing .progress {
+    height: 8px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-3);
+    overflow: hidden;
+  }
+
+  .tf-landing .progress__bar {
+    height: 100%;
+    width: var(--value, 0%);
+    background: var(--accent);
+    border-radius: inherit;
+    transition: width var(--dur-slow) var(--ease);
+  }
+
+  /* Bandeau inverse (prune, décision du 19/12/2026) : remappe les variables de texte
+     lues par les classes ci-dessus, comme sur la maquette. Sur #6b2d5c : texte
+     #fff9f0 9,31:1, --text-2 7,38:1, --text-3 6,07:1, surligneur 7,04:1. */
+  .tf-landing .inverse {
+    background: var(--surface-inverse);
+    color: var(--text-inverse);
+    --text: var(--text-inverse);
+    --text-2: #ebdce6;
+    --text-3: #dcc6d5;
+    --border: rgb(255 249 240 / 0.18);
+    --ring: var(--highlight);
+  }
+
+  /* ------------------------------------------------------------------
+     Apparition au défilement (sobre) : rendu CSS scroll-driven de l'effet
+     « reveal » de la maquette. Jamais sous prefers-reduced-motion: reduce ;
+     repli statique (contenu visible) sans support de animation-timeline.
+     ------------------------------------------------------------------ */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .tf-landing .reveal {
+        animation: tf-landing-reveal linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 40%;
+      }
+    }
+  }
+
+  @keyframes tf-landing-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* À l'impression, pas de timeline de vue : tout le contenu est visible. */
+  @media print {
+    .tf-landing .reveal {
+      animation: none;
+    }
+  }
+
+  /* ==================================================================
+     Sections de la landing (port de landing.html).
+     ================================================================== */
+
+  /* ---- En-tête ---- */
+  .tf-landing .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--bg);
+    border-bottom: 1px solid transparent;
+    transition: border-color var(--dur) var(--ease);
+  }
+
+  .tf-landing .site-header.is-scrolled {
+    border-bottom-color: var(--border);
+  }
+
+  .tf-landing .site-header__in {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    height: var(--topbar-h);
+  }
+
+  .tf-landing .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-xl);
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    min-height: 44px;
+  }
+
+  .tf-landing .brand svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  .tf-landing .site-nav {
+    display: flex;
+    gap: var(--space-1);
+    margin-left: var(--space-4);
+  }
+
+  .tf-landing .site-nav a {
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-pill);
+    color: var(--text-2);
+    font-weight: 500;
+    font-size: var(--fs-sm);
+    text-decoration: none;
+  }
+
+  .tf-landing .site-nav a:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .tf-landing .menu-btn {
+    display: none;
+  }
+
+  @media (max-width: 900px) {
+    .tf-landing .site-nav,
+    .tf-landing .hide-sm {
+      display: none;
+    }
+
+    .tf-landing .menu-btn {
+      display: inline-flex;
+    }
+
+    .tf-landing .site-nav.is-open {
+      display: grid;
+      position: absolute;
+      top: var(--topbar-h);
+      left: 0;
+      right: 0;
+      margin: 0;
+      padding: var(--space-3) var(--space-5) var(--space-6);
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tf-landing .site-nav.is-open a {
+      padding: var(--space-3) var(--space-4);
+      font-size: var(--fs-md);
+    }
+  }
+
+  /* ---- Héro ---- */
+  .tf-landing .hero {
+    padding-block: clamp(2.5rem, 1.5rem + 4vw, 5.5rem) var(--section-y);
+  }
+
+  .tf-landing .hero__grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    align-items: center;
+  }
+
+  .tf-landing .hero .display {
+    margin-top: var(--space-5);
+  }
+
+  .tf-landing .hero .lead {
+    margin-top: var(--space-6);
+  }
+
+  .tf-landing .hero__cta {
+    margin-top: var(--space-8);
+  }
+
+  .tf-landing .hero__note {
+    margin-top: var(--space-5);
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+  }
+
+  @media (max-width: 960px) {
+    .tf-landing .hero__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Composition : le formulaire et son reçu. */
+  .tf-landing .scene {
+    position: relative;
+    padding: var(--space-6) var(--space-6) var(--space-16);
+    border-radius: var(--radius-xl);
+    background: var(--surface-2);
+  }
+
+  .tf-landing .paper {
+    position: relative;
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    padding: var(--space-6);
+    box-shadow: var(--shadow-md);
+  }
+
+  .tf-landing .paper__org {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+  }
+
+  .tf-landing .paper__org span:first-child {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--coral);
+    color: var(--text);
+    font-weight: 700;
+    font-size: var(--fs-xs);
+  }
+
+  .tf-landing .paper h2 {
+    margin-top: var(--space-4);
+    font-size: var(--fs-xl);
+    line-height: 1.15;
+  }
+
+  .tf-landing .paper .progress {
+    margin-top: var(--space-4);
+  }
+
+  .tf-landing .paper .fake {
+    margin-top: var(--space-5);
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .tf-landing .paper .fake div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    font-size: var(--fs-sm);
+  }
+
+  .tf-landing .paper .fake div.on {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    font-weight: 600;
+  }
+
+  .tf-landing .paper .fake small {
+    color: var(--text-2);
+    font-weight: 400;
+  }
+
+  .tf-landing .ticket {
+    position: absolute;
+    right: var(--space-4);
+    bottom: calc(-1 * var(--space-6));
+    width: min(19rem, 80%);
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    padding: var(--space-4) var(--space-5);
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border);
+  }
+
+  .tf-landing .ticket h3 {
+    font-family: var(--font-body);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--text-2);
+    letter-spacing: 0.02em;
+  }
+
+  .tf-landing .ticket ol {
+    margin-top: var(--space-3);
+    display: grid;
+    gap: var(--space-2);
+    font-size: var(--fs-sm);
+  }
+
+  .tf-landing .ticket li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .tf-landing .ticket li .icon {
+    color: var(--success);
+  }
+
+  .tf-landing .ticket li time {
+    margin-left: auto;
+    color: var(--text-2);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--fs-xs);
+  }
+
+  @media (max-width: 560px) {
+    .tf-landing .scene {
+      padding: var(--space-4) var(--space-4) var(--space-20);
+    }
+
+    .tf-landing .ticket {
+      left: var(--space-4);
+      right: var(--space-4);
+      width: auto;
+    }
+  }
+
+  /* ---- Récit : le trajet d'une réponse ---- */
+  .tf-landing .story-head {
+    max-width: 44rem;
+  }
+
+  .tf-landing .story-head .h2 {
+    margin-top: var(--space-4);
+  }
+
+  .tf-landing .story-head p {
+    margin-top: var(--space-5);
+    font-size: var(--fs-lg);
+    color: var(--text-2);
+  }
+
+  .tf-landing .story {
+    margin-top: var(--space-16);
+    display: grid;
+    gap: 0;
+  }
+
+  .tf-landing .chapter {
+    display: grid;
+    grid-template-columns: 8rem 1fr 1fr;
+    gap: var(--space-8);
+    padding-block: var(--space-10);
+    border-top: 1px solid var(--border-strong);
+    align-items: start;
+  }
+
+  .tf-landing .chapter__n {
+    font-family: var(--font-display);
+    font-size: clamp(3.5rem, 2rem + 4vw, 6rem);
+    line-height: 0.85;
+    color: var(--accent);
+    letter-spacing: -0.04em;
+  }
+
+  .tf-landing .chapter h3 {
+    font-size: var(--fs-2xl);
+    line-height: 1.1;
+  }
+
+  .tf-landing .chapter p {
+    color: var(--text-2);
+    font-size: var(--fs-md);
+  }
+
+  .tf-landing .chapter p + p {
+    margin-top: var(--space-3);
+  }
+
+  .tf-landing .chapter .proof {
+    display: inline-flex;
+    margin-top: var(--space-4);
+  }
+
+  @media (max-width: 900px) {
+    .tf-landing .chapter {
+      grid-template-columns: 4.5rem 1fr;
+    }
+
+    .tf-landing .chapter > :last-child {
+      grid-column: 2;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .tf-landing .chapter {
+      grid-template-columns: 1fr;
+      gap: var(--space-4);
+    }
+
+    .tf-landing .chapter > :last-child {
+      grid-column: auto;
+    }
+  }
+
+  /* ---- Bandeau vert : ce que vous gardez ---- */
+  .tf-landing .keep {
+    border-radius: var(--radius-xl);
+    padding: clamp(2rem, 1rem + 4vw, 4.5rem);
+  }
+
+  .tf-landing .keep .h2 {
+    max-width: 18ch;
+  }
+
+  .tf-landing .keep__grid {
+    margin-top: var(--space-12);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-8);
+  }
+
+  .tf-landing .keep__grid div {
+    border-top: 1px solid var(--border);
+    padding-top: var(--space-5);
+  }
+
+  .tf-landing .keep__big {
+    font-family: var(--font-display);
+    font-size: var(--fs-3xl);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .tf-landing .keep__grid p {
+    margin-top: var(--space-3);
+    color: var(--text-2);
+  }
+
+  @media (max-width: 860px) {
+    .tf-landing .keep__grid {
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+    }
+  }
+
+  /* ---- Intégrations : liste éditoriale ---- */
+  .tf-landing .tools {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: var(--space-12);
+  }
+
+  .tf-landing .tools dl {
+    display: grid;
+  }
+
+  .tf-landing .tools dl > div {
+    display: grid;
+    grid-template-columns: 10rem 1fr;
+    gap: var(--space-6);
+    padding-block: var(--space-5);
+    border-top: 1px solid var(--border);
+  }
+
+  .tf-landing .tools dl > div:last-child {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tf-landing .tools dt {
+    font-family: var(--font-display);
+    font-size: var(--fs-lg);
+  }
+
+  .tf-landing .tools dd {
+    color: var(--text-2);
+  }
+
+  @media (max-width: 860px) {
+    .tf-landing .tools {
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+    }
+  }
+
+  @media (max-width: 520px) {
+    .tf-landing .tools dl > div {
+      grid-template-columns: 1fr;
+      gap: var(--space-1);
+    }
+  }
+
+  /* ---- Offres ---- */
+  .tf-landing .pricing-head {
+    text-align: center;
+    max-width: 40rem;
+    margin-inline: auto;
+  }
+
+  .tf-landing .pricing-head .h2 {
+    margin-top: var(--space-4);
+  }
+
+  .tf-landing .plans {
+    margin-top: var(--space-12);
+    max-width: 52rem;
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-5);
+    align-items: stretch;
+  }
+
+  .tf-landing .plan {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-8) var(--space-6);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .tf-landing .plan__tag {
+    align-self: flex-start;
+    margin-bottom: var(--space-4);
+    padding: 4px 12px;
+    border-radius: var(--radius-pill);
+    background: var(--highlight);
+    color: var(--text);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+  }
+
+  .tf-landing .plan h3 {
+    font-size: var(--fs-xl);
+  }
+
+  .tf-landing .plan__for {
+    margin-top: var(--space-2);
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+    min-height: 3em;
+  }
+
+  .tf-landing .plan__note {
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+    margin-top: var(--space-4);
+  }
+
+  .tf-landing .plan .btn {
+    margin-top: var(--space-6);
+  }
+
+  .tf-landing .plan ul {
+    margin-top: var(--space-6);
+    display: grid;
+    gap: var(--space-3);
+    font-size: var(--fs-sm);
+  }
+
+  .tf-landing .plan li {
+    display: grid;
+    grid-template-columns: 1.25rem 1fr;
+    gap: var(--space-2);
+  }
+
+  .tf-landing .plan li .icon {
+    color: var(--accent);
+    margin-top: 2px;
+  }
+
+  @media (max-width: 960px) {
+    .tf-landing .plans {
+      grid-template-columns: 1fr;
+      max-width: 30rem;
+      margin-inline: auto;
+    }
+  }
+
+  /* ---- Questions ---- */
+  .tf-landing .faq {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: var(--space-12);
+  }
+
+  .tf-landing .faq details {
+    border-top: 1px solid var(--border-strong);
+  }
+
+  .tf-landing .faq details:last-child {
+    border-bottom: 1px solid var(--border-strong);
+  }
+
+  .tf-landing .faq summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-5) 0;
+    font-family: var(--font-display);
+    font-size: var(--fs-lg);
+    cursor: pointer;
+    list-style: none;
+    min-height: 44px;
+  }
+
+  .tf-landing .faq summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .tf-landing .faq summary .plus {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--surface-2);
+    transition:
+      transform var(--dur) var(--ease),
+      background-color var(--dur) var(--ease);
+  }
+
+  .tf-landing .faq details[open] summary .plus {
+    transform: rotate(45deg);
+    background: var(--highlight);
+  }
+
+  .tf-landing .faq details p {
+    padding-bottom: var(--space-6);
+    color: var(--text-2);
+    max-width: 40rem;
+  }
+
+  @media (max-width: 860px) {
+    .tf-landing .faq {
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+    }
+  }
+
+  /* ---- Fin et pied de page ---- */
+  .tf-landing .final {
+    text-align: center;
+    padding-block: var(--section-y);
+  }
+
+  .tf-landing .final .display {
+    max-width: 18ch;
+    margin-inline: auto;
+  }
+
+  .tf-landing .final .cluster {
+    justify-content: center;
+    margin-top: var(--space-8);
+  }
+
+  .tf-landing .site-footer {
+    background: var(--surface-2);
+    padding-block: var(--space-16) var(--space-12);
+    font-size: var(--fs-sm);
+  }
+
+  .tf-landing .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr repeat(3, 1fr);
+    gap: var(--space-8);
+  }
+
+  .tf-landing .footer-grid h2 {
+    font-family: var(--font-body);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    margin-bottom: var(--space-3);
+  }
+
+  .tf-landing .footer-grid ul {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .tf-landing .footer-grid a {
+    color: var(--text-2);
+    text-decoration: none;
+  }
+
+  .tf-landing .footer-grid a:hover {
+    color: var(--text);
+    text-decoration: underline;
+  }
+
+  .tf-landing .footer-sign {
+    font-family: var(--font-display);
+    font-size: var(--fs-xl);
+    margin-top: var(--space-4);
+    max-width: 16ch;
+    line-height: 1.2;
+  }
+
+  .tf-landing .footer-bottom {
+    margin-top: var(--space-12);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--border-strong);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-4);
+    color: var(--text-2);
+  }
+
+  @media (max-width: 760px) {
+    .tf-landing .footer-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .tf-landing .footer-grid > :first-child {
+      grid-column: 1 / -1;
+    }
+  }
+}

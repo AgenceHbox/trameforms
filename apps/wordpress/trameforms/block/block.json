@@ -1,0 +1,22 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "trameforms/form",
+	"version": "0.1.0",
+	"title": "Trameforms form",
+	"category": "embed",
+	"icon": "feedback",
+	"description": "Displays a published form of your Trameforms instance.",
+	"keywords": [ "form", "contact", "survey" ],
+	"textdomain": "trameforms",
+	"attributes": {
+		"slug": { "type": "string", "default": "" },
+		"title": { "type": "string", "default": "" },
+		"height": { "type": "number", "default": 600 }
+	},
+	"supports": {
+		"html": false,
+		"align": [ "wide", "full" ]
+	},
+	"editorScript": "file:./editor.js"
+}

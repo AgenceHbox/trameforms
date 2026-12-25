@@ -1,0 +1,27 @@
+{
+  "display": "form",
+  "components": [
+    {
+      "key": "zztest_nom",
+      "type": "textfield",
+      "input": true,
+      "label": "Nom (ZZTEST)",
+      "validate": { "required": true }
+    },
+    {
+      "key": "zztest_adresse",
+      "type": "adresse",
+      "input": true,
+      "label": "Adresse",
+      "inclureCoordonnees": false,
+      "politiqueConfidentialiteUrl": "https://www.exemple.zztest/confidentialite"
+    },
+    {
+      "key": "submit",
+      "type": "button",
+      "action": "submit",
+      "label": "Envoyer",
+      "input": true
+    }
+  ]
+}

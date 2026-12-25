@@ -1,0 +1,476 @@
+/* Éditeur de widgets. Mêmes jetons Gazette et même couche que admin.css, dont l'ordre est répété ici au
+   cas où cette feuille serait lue la première. Aucune couleur en dur. */
+
+@layer properties, theme, base, priorite, thirdparty, trameforms, utilities;
+
+@layer trameforms {
+  .tf-we-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tk-space-2);
+    margin: 0 0 0 auto;
+  }
+  .tf-we-notice,
+  .tf-we-warning {
+    padding: var(--tk-space-2) var(--tk-space-3);
+    margin: 0 0 var(--tk-space-3);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--secondary);
+    font-size: var(--tk-xs);
+  }
+  .tf-we-warning {
+    border-color: var(--warning);
+    background: var(--warning-soft);
+    color: var(--warning-text);
+  }
+
+  /* Barre d'actions, collante sous la barre haute (4rem). */
+  .tf-we-bar {
+    position: sticky;
+    top: 4rem;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--tk-space-2) var(--tk-space-3);
+    padding: var(--tk-space-2) var(--tk-space-3);
+    margin-bottom: var(--tk-space-3);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+  /* Sans droit d'écriture, elle ne contient que le lien vers l'aperçu, utile sur petit écran. */
+  .tf-we-bar-reader {
+    display: none;
+  }
+  .tf-we-bar-state {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--tk-space-1) var(--tk-space-3);
+    font-size: var(--tk-xs);
+  }
+  .tf-we-bar-state p {
+    margin: 0;
+    color: var(--muted-foreground);
+  }
+  .tf-we-jump {
+    display: none;
+  }
+  .tf-we-jump,
+  .tf-we-section .tf-help a {
+    color: var(--accent-text);
+  }
+  /* Ramené en vue sous la barre haute et la barre d'actions. */
+  .tf-we > .tf-alert {
+    scroll-margin-top: 9rem;
+  }
+  .tf-we-problems p {
+    margin: 0 0 var(--tk-space-1);
+  }
+  .tf-we-problems ul {
+    margin: 0;
+  }
+  .tf-we-problems a {
+    color: inherit;
+  }
+
+  .tf-we-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: var(--tk-space-4);
+    align-items: start;
+  }
+  .tf-we-section {
+    min-width: 0;
+    scroll-margin-top: 9rem;
+  }
+  .tf-we-section > h2 {
+    font-size: 1.125rem;
+    margin: 0 0 var(--tk-space-3);
+  }
+  .tf-we-section h3 {
+    font-size: 1rem;
+    margin: 0 0 var(--tk-space-2);
+  }
+  .tf-we-section h2,
+  .tf-we-section input,
+  .tf-we-section select,
+  .tf-we-section textarea,
+  .tf-we-section button {
+    scroll-margin-top: 9rem;
+  }
+  .tf-we-section .tf-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--tk-space-1);
+    min-height: 2.75rem;
+  }
+  .tf-we-section .tf-help {
+    overflow-wrap: anywhere;
+    color: var(--muted-foreground);
+    font-size: var(--tk-xs);
+  }
+  .tf-we-section [aria-invalid="true"] {
+    border-color: var(--danger);
+  }
+  .tf-we-section .tf-input:is(:disabled, [readonly]) {
+    background: var(--muted);
+  }
+  .tf-we-preview {
+    position: sticky;
+    top: 9rem;
+    max-height: calc(100vh - 10rem);
+    overflow-y: auto;
+  }
+  .tf-we-preview h2:focus {
+    outline: none;
+  }
+
+  .tf-we-plain,
+  .tf-we-group {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    margin: 0 0 var(--tk-space-3);
+  }
+  .tf-we-group > legend {
+    float: none;
+    width: auto;
+    margin: 0 0 var(--tk-space-1);
+    padding: 0;
+    font-size: var(--tk-xs);
+    font-weight: 600;
+  }
+  .tf-we-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 var(--tk-space-3);
+    align-items: start;
+  }
+  .tf-we-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--tk-space-2);
+    margin-bottom: var(--tk-space-3);
+  }
+
+  .tf-we-check {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0 var(--tk-space-2);
+    margin-bottom: var(--tk-space-2);
+  }
+  .tf-we-check input,
+  .tf-we-card input {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    accent-color: var(--primary);
+  }
+  .tf-we-check label {
+    margin: 0;
+    padding: var(--tk-space-1) 0;
+    font-size: var(--tk-xs);
+    font-weight: 600;
+  }
+  .tf-we-check .tf-help {
+    grid-column: 2;
+    margin: 0;
+  }
+
+  .tf-we-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+    gap: var(--tk-space-2);
+  }
+  .tf-we-card {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--tk-space-2);
+    padding: var(--tk-space-2) var(--tk-space-3);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-size: var(--tk-xs);
+    cursor: pointer;
+  }
+  .tf-we-card:has(input:checked) {
+    border-color: var(--primary);
+    background: var(--accent-soft);
+  }
+  .tf-we-card strong,
+  .tf-we-card .tf-help {
+    display: block;
+  }
+
+  .tf-we-icons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tk-space-1);
+  }
+  .tf-we-icons label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+  .tf-we-icons input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .tf-we-icons label:has(input:checked) {
+    border: 2px solid var(--primary);
+    background: var(--accent-soft);
+    color: var(--accent-text);
+  }
+  .tf-we-icons label:has(input:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .tf-we-more {
+    margin-bottom: var(--tk-space-3);
+  }
+  .tf-we-more > summary {
+    padding: var(--tk-space-2) 0;
+    font-size: var(--tk-xs);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tf-we-screenshot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--tk-space-2);
+    margin-bottom: var(--tk-space-3);
+  }
+  .tf-we-screenshot img {
+    max-width: min(20rem, 100%);
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+
+  .tf-admin .tf-we-code,
+  .tf-we-snippet {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .tf-admin textarea.tf-we-code {
+    font-size: 0.875rem;
+    line-height: 1.5;
+    tab-size: 2;
+    resize: vertical;
+  }
+  .tf-we-snippet {
+    padding: var(--tk-space-2) var(--tk-space-3);
+    overflow-x: auto;
+    background: var(--muted);
+    border-radius: var(--radius-sm);
+    font-size: 0.8125rem;
+  }
+  .tf-we-reminder div {
+    margin-bottom: var(--tk-space-2);
+  }
+  .tf-we-reminder code {
+    overflow-wrap: anywhere;
+    color: var(--foreground);
+  }
+  .tf-we-reminder dd {
+    margin: 0;
+    font-size: var(--tk-xs);
+  }
+  .tf-admin .tf-we-color {
+    max-width: 6rem;
+    padding: var(--tk-space-1);
+  }
+
+  .tf-we-list {
+    padding: 0;
+    margin: 0 0 var(--tk-space-3);
+    list-style: none;
+  }
+  .tf-we-list > li {
+    margin-bottom: var(--tk-space-2);
+  }
+  .tf-we-setting {
+    position: relative;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--card);
+  }
+  .tf-we-setting[data-dragging] {
+    opacity: 0.55;
+  }
+  .tf-we-setting[data-drop]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--primary);
+  }
+  .tf-we-setting[data-drop="before"]::after {
+    top: -7px;
+  }
+  .tf-we-setting[data-drop="after"]::after {
+    bottom: -7px;
+  }
+  .tf-we-setting-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--tk-space-2);
+    padding: var(--tk-space-2);
+  }
+  .tf-we-handle {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--muted-foreground);
+    cursor: grab;
+    /* Le doigt sur la poignée déplace la ligne, il ne fait pas défiler la page. */
+    touch-action: none;
+  }
+  .tf-we-handle:hover {
+    background: var(--muted);
+  }
+  .tf-we-setting-name {
+    display: flex;
+    flex: 1 1 8rem;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--tk-space-2);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .tf-we-setting-actions {
+    display: flex;
+    gap: var(--tk-space-1);
+    margin-left: auto;
+  }
+  .tf-we-section .tf-we-icon-btn {
+    justify-content: center;
+    min-width: 2.75rem;
+    padding: 0;
+  }
+  .tf-we-section .tf-btn[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: default;
+  }
+  .tf-we-setting-body {
+    min-width: 0;
+    padding: var(--tk-space-3);
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin: 0;
+  }
+
+  .tf-we-stage {
+    padding: var(--tk-space-3);
+    margin-bottom: var(--tk-space-2);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-sm);
+  }
+  .tf-we-label {
+    margin: 0 0 var(--tk-space-2);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .tf-we-frame {
+    display: block;
+    width: 100%;
+    border: 0;
+  }
+  .tf-we-received,
+  .tf-we-messages {
+    margin: var(--tk-space-3) 0;
+    font-size: var(--tk-xs);
+    overflow-wrap: anywhere;
+  }
+  .tf-we-received p,
+  .tf-we-messages p {
+    margin: 0 0 var(--tk-space-1);
+  }
+  .tf-we-messages ul {
+    padding-left: 1.25rem;
+    margin: 0;
+  }
+  .tf-we-messages li {
+    margin-bottom: var(--tk-space-2);
+  }
+  .tf-we-messages .tf-btn {
+    margin-left: var(--tk-space-2);
+  }
+  .tf-we-value {
+    font-size: 1rem;
+    white-space: pre-wrap;
+  }
+  .tf-we-value div {
+    display: flex;
+    gap: var(--tk-space-2);
+  }
+  .tf-we-value dt::after {
+    content: " :";
+  }
+  .tf-we-value dd {
+    margin: 0;
+  }
+  .tf-we-ok {
+    color: var(--success-text);
+  }
+
+  @media (max-width: 1023.98px) {
+    .tf-we-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+    .tf-we-preview {
+      position: static;
+      max-height: none;
+      overflow: visible;
+    }
+    .tf-we-bar-reader {
+      display: flex;
+    }
+    .tf-we-jump {
+      display: inline;
+    }
+  }
+  @media (max-width: 575.98px) {
+    .tf-we-bar {
+      position: static;
+    }
+    .tf-we-pair {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .tf-we-section,
+    .tf-we-section h2,
+    .tf-we-section input,
+    .tf-we-section select,
+    .tf-we-section textarea,
+    .tf-we-section button {
+      scroll-margin-top: 5rem;
+    }
+  }
+}

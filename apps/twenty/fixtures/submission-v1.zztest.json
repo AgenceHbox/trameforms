@@ -1,0 +1,35 @@
+{
+  "schema": "trameforms.submission.v1",
+  "event": "submission.created",
+  "deliveryId": "6f1c2d3e-0000-4000-8000-zztest000001",
+  "idempotencyKey": "9a8b7c6d-0000-4000-8000-zztest000001",
+  "occurredAt": "2026-12-02T22:00:00.000Z",
+  "source": { "instance": "https://formulaires.zztest.example" },
+  "form": { "id": "form-zztest-contact", "slug": "contact-zztest", "title": "Contact ZZTEST", "version": 2 },
+  "submission": {
+    "id": "sub-zztest-0001",
+    "submittedAt": "2026-12-02T22:00:00.000Z",
+    "data": {
+      "prenom": "ZZTEST Camille",
+      "nom": "Exemple",
+      "email": "ZZTEST.Camille@Example.org",
+      "telephone": "+33600000000",
+      "fonction": "Responsable ZZTEST",
+      "societe": "ZZTEST SARL",
+      "site": "zztest.example",
+      "message": "Message de test ZZTEST, aucune donnée réelle.",
+      "consentement": true
+    }
+  },
+  "fields": [
+    { "key": "prenom", "label": "Prénom", "type": "textfield" },
+    { "key": "nom", "label": "Nom", "type": "textfield" },
+    { "key": "email", "label": "E-mail", "type": "email" },
+    { "key": "telephone", "label": "Téléphone", "type": "phoneNumber" },
+    { "key": "fonction", "label": "Fonction", "type": "textfield" },
+    { "key": "societe", "label": "Société", "type": "textfield" },
+    { "key": "site", "label": "Site web", "type": "url" },
+    { "key": "message", "label": "Message", "type": "textarea" },
+    { "key": "consentement", "label": "J'accepte d'être recontacté", "type": "checkbox" }
+  ]
+}

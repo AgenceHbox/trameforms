@@ -1,0 +1,84 @@
+{
+  "$schema": "https://h-box.fr/trameforms/widget-manifest/v1/widget-manifest.schema.json",
+  "id": "hbox.carte",
+  "version": "1.1.0",
+  "contractVersion": "^1.1",
+  "kind": "field",
+  "label": "Carte (point sur une carte)",
+  "description": "Affiche une carte et renvoie le point choisi par le visiteur (clic sur la carte), avec son adresse quand le géocodage inverse répond.",
+  "author": "H-Box",
+  "status": "actif",
+  "entry": "src/app/f/[slug]/carte-component.js",
+  "settings": [
+    {
+      "key": "provider",
+      "type": "select",
+      "label": "Service de cartes",
+      "help": "OpenStreetMap ne demande pas de clé. Google Maps en demande une.",
+      "default": "osm",
+      "options": [
+        "osm",
+        "google"
+      ]
+    },
+    {
+      "key": "googleMapsKey",
+      "type": "string",
+      "label": "Clé Google Maps",
+      "help": "Commence par « AIza » et se copie depuis Google Cloud, rubrique « Identifiants ». Cette clé est visible dans la page : limitez-la à l'adresse de vos formulaires dans Google Cloud.",
+      "default": "",
+      "showIf": {
+        "key": "provider",
+        "equals": "google"
+      }
+    },
+    {
+      "key": "zoom",
+      "type": "number",
+      "label": "Zoom de départ",
+      "help": "De 1 (le monde) à 19 (une rue).",
+      "default": 12
+    },
+    {
+      "key": "precision",
+      "type": "number",
+      "label": "Précision de la position enregistrée",
+      "help": "Nombre de décimales : 2 pour environ 1 km, 5 pour environ 1 m. Moins c'est précis, moins la réponse en dit sur la personne.",
+      "default": 5
+    },
+    {
+      "key": "cliquable",
+      "type": "boolean",
+      "label": "La personne peut placer un point sur la carte",
+      "default": true
+    }
+  ],
+  "value": {
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lat",
+        "lng"
+      ],
+      "properties": {
+        "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+        "lng": { "type": "number", "minimum": -180, "maximum": 180 },
+        "adresse": { "type": "string", "maxLength": 500 }
+      }
+    }
+  },
+  "permissions": [
+    {
+      "id": "network:fetch",
+      "hosts": [
+        "tile.openstreetmap.org",
+        "nominatim.openstreetmap.org",
+        "maps.googleapis.com",
+        "tile.googleapis.com"
+      ],
+      "raison": "Charger les tuiles de la carte et géocoder le point choisi exige de joindre le fournisseur de cartes (OpenStreetMap par défaut, Google Maps si le client le choisit)."
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://h-box.fr/trameforms/widget-manifest/v1/widget-manifest.schema.json",
+  "id": "hbox.signature",
+  "version": "1.0.0",
+  "contractVersion": "^1.0",
+  "kind": "field",
+  "label": "Signature",
+  "description": "Laisse le répondant signer au doigt ou à la souris sur une zone de dessin ; la signature est jointe à la réponse sous forme d'image PNG.",
+  "author": "H-Box",
+  "status": "actif",
+  "entry": "src/app/f/[slug]/signature-component.js",
+  "settings": [],
+  "value": {
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "string",
+      "pattern": "^data:image/png;base64,",
+      "maxLength": 300000
+    }
+  },
+  "permissions": []
+}

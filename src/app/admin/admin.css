@@ -1,0 +1,2782 @@
+/* Administration Trameforms — piste C « Gazette » sur le socle de la Phase 2 (refonte visuelle).
+
+   Cascade « couche du milieu » (arrangement B, docs/ux/essai-cascade-tailwind4-bootstrap.md) :
+     theme (Tailwind) < base (preflight) < priorite < thirdparty (Bootstrap + Form.io)
+       < trameforms (notre CSS) < utilities (Tailwind)
+   - le reboot Bootstrap bat le preflight : le builder Form.io garde ses boutons, listes, titres ;
+   - notre CSS bat Bootstrap ; les utilitaires Tailwind battent l'un et l'autre (shadcn/ui) ;
+   - « priorite » ne porte que les !important de form-priorite.css : l'ordre des couches s'inverse
+     pour !important, une couche placée avant thirdparty bat donc les !important de Bootstrap.
+   Ne jamais importer Bootstrap dans une couche déclarée avant Tailwind (arrangement A = casse
+   massive) ni hors couche ici (il écraserait les utilitaires).
+
+   Peau : piste C « Gazette » (Phase 3, lot 1, 19/12/2026) — jetons plus bas (« Jetons Gazette »),
+   source TypeScript dans src/lib/tokens.ts (gazetteTokens, testée), composants shadcn/ui habillés
+   par src/components/ui/gazette.css. La page publique /f garde le socle neutre de globals.css. */
+
+@layer properties, theme, base, priorite, thirdparty, trameforms, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+/* Animations des composants shadcn (animate-in, fade-in-0, zoom-in-95…) : CSS seul, aucun JS
+   (tw-animate-css 1.4.0, MIT). Ne déclare que des @property, du @theme et des @utility : les
+   utilitaires engendrés tombent dans la couche utilities. */
+@import "tw-animate-css";
+@import "tailwindcss/preflight.css" layer(base);
+@import "../f/[slug]/form-priorite.css" layer(priorite);
+@import "bootstrap/dist/css/bootstrap.min.css" layer(thirdparty);
+@import "@formio/js/dist/formio.form.min.css" layer(thirdparty);
+@import "@formio/js/dist/formio.builder.min.css" layer(thirdparty);
+/* Widgets du canevas (.tf-carte, .tf-etab…) et aperçu du brouillon : mêmes styles que la page
+   publique, mais dans notre couche (la page publique, elle, les charge hors couche). */
+@import "../f/[slug]/form.css" layer(trameforms);
+/* Classes « cn-* » des composants shadcn/ui (piste Gazette), sous les utilitaires. */
+@import "../../components/ui/gazette.css" layer(trameforms);
+/* Bibliothèque de widgets. */
+@import "./widgets/library.css" layer(trameforms);
+/* Détection des classes limitée à src/ (sans docs/, scripts/, widgets/… dont les exemples
+   engendreraient des utilitaires inutiles). */
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "../..";
+
+/* Noms de classes partagés avec Bootstrap dont l'utilitaire Tailwind changerait le sens dans le
+   DOM Form.io : `collapse` (visibility: collapse sur les groupes de la palette du builder, qui
+   portent « collapse show ») et `container` (largeurs max différentes). Jamais générés. */
+@source not inline("collapse");
+@source not inline("container");
+
+/* Form.io embarque « .hidden { display: none !important } » : il battrait « hidden md:block » et
+   « hidden md:flex » de la barre de navigation, invisible alors sur ordinateur. */
+@layer priorite {
+  @media (width >= 48rem) {
+    [data-slot="sidebar"].hidden {
+      display: block !important;
+    }
+    [data-slot="sidebar-container"].hidden {
+      display: flex !important;
+    }
+  }
+}
+
+/* Jetons shadcn/ui → utilitaires Tailwind (bg-background, text-foreground, border-border…).
+   Attention : chez shadcn, `accent` est le fond discret de survol (menus, listes), pas la couleur
+   d'action ; il pointe donc vers --accent-soft. L'action reste `primary`. */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--surface-hover, var(--accent-soft));
+  --color-accent-foreground: var(--text);
+  --color-primary-hover: var(--accent-hover);
+  --color-primary-active: var(--accent-active, var(--accent-hover));
+  --color-primary-soft: var(--accent-soft);
+  --color-primary-soft-foreground: var(--accent-text);
+  --color-border-strong: var(--border-strong);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-text: var(--danger-text);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-text: var(--success-text);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-text: var(--warning-text);
+  --color-info-soft: var(--info-soft);
+  --color-info-text: var(--info-text);
+  /* Piste Gazette : surligneur jaune (fond seulement), corail (pointes ; texte en coral-ink). */
+  --color-highlight: var(--highlight);
+  --color-coral: var(--coral);
+  --color-coral-ink: var(--coral-ink);
+  --color-sidebar-accent: var(--surface-hover, var(--surface-2));
+  --color-sidebar-accent-foreground: var(--sidebar-text);
+  --color-sidebar-primary: var(--accent);
+  --color-sidebar-primary-foreground: var(--on-accent);
+  --color-sidebar-border: var(--border);
+  --color-sidebar-ring: var(--ring);
+  /* Ombres chaudes, posées, rares (maquette Gazette). */
+  --shadow-xs: 0 1px 2px rgb(94 64 28 / 0.06);
+  --shadow-sm: 0 2px 6px -1px rgb(94 64 28 / 0.08);
+  --shadow-md: 0 10px 24px -10px rgb(94 64 28 / 0.18);
+  --shadow-lg: 0 30px 60px -24px rgb(94 64 28 / 0.3);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-text);
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-display);
+}
+
+@layer trameforms {
+  /* ==========================================================================================
+     Jetons Gazette (piste C, validée le 18/12/2026) — mêmes valeurs que gazetteTokens (tokens.ts).
+     Posés sur la racine des pages d'administration (:root:has(.tf-admin)) pour que les fenêtres en
+     portail (Dialog, Sheet, Tooltip, injectées dans <body>, hors de .tf-admin) les reçoivent aussi ;
+     répétés sur .tf-admin pour un navigateur sans :has(). « html:root » : plus spécifique que le
+     « :root:not(.light) » du sombre de globals.css, quel que soit l'ordre de chargement des feuilles.
+     Clair uniquement pour ce lot : la maquette n'a pas de sombre (écart signalé).
+
+     Action : prune (décision du projet du 19/12/2026 ; le vert sapin de la maquette est abandonné) :
+       Prune       : --accent #6B2D5C ; hover #55234A ; active #401A37 ; soft #F5E6F0 ; text #55234A ;
+                     --bs-primary-rgb 107, 45, 92 (blanc dessus 9,74:1).
+     Teintes étudiées non retenues, mêmes seuils de contraste (gazetteActionAlternatives, tokens.ts,
+     testées) :
+       Encre bleue : --accent #1F4E8C ; hover #173D6E ; active #112E54 ; soft #E4ECF7 ; text #173D6E ;
+                     --bs-primary-rgb 31, 78, 140 (blanc dessus 8,31:1).
+       Pétrole     : --accent #0F5868 ; hover #0B4552 ; active #08343E ; soft #E0F0F3 ; text #0B4552 ;
+                     --bs-primary-rgb 15, 88, 104 (blanc dessus 8,03:1).
+     Le jaune --highlight est un SURLIGNEUR (fond derrière un mot-clé) : jamais un bouton, jamais un
+     texte. Le corail --coral marque des pointes et étiquettes ; son texte passe par --coral-ink.
+     ========================================================================================== */
+  html:root:has(.tf-admin),
+  .tf-admin {
+    color-scheme: light;
+
+    /* Échelle d'espacement (pas de 4 px) et tailles de texte */
+    --tk-xs: 0.875rem;
+    --tk-s: 1rem;
+    --tk-space-1: 0.25rem;
+    --tk-space-2: 0.5rem;
+    --tk-space-3: 1rem;
+    --tk-space-4: 1.5rem;
+    --tk-space-5: 2.5rem;
+    --tk-space-6: 4rem;
+
+    --bg: #FFF9F0;
+    --surface: #FFFFFF;
+    --surface-2: #FDF1DF;
+    --surface-3: #F8E6CB;
+    --surface-hover: var(--surface-3);
+    --border: #EEDFC8;
+    --border-strong: #DCC7A8;
+    --field: #8C7F70;
+    --text: #1E1B16;
+    --text-2: #5C5348;
+    --text-3: #6F6457;
+    --accent: #6B2D5C;
+    --accent-hover: #55234A;
+    --accent-active: #401A37;
+    --accent-soft: #F5E6F0;
+    --accent-text: #55234A;
+    --on-accent: #FFFFFF;
+    --second: #F26B4F;
+    --second-soft: #FFE8E1;
+    --second-text: #B3341C;
+    --success: #1D7A3E;
+    --success-soft: #E6F4EA;
+    --success-text: #156233;
+    --warning: #A35A00;
+    --warning-soft: #FFF1D1;
+    --warning-text: #7A4A00;
+    --danger: #C0311A;
+    --danger-soft: #FDEAE5;
+    --danger-text: #9E2814;
+    --info: #24589E;
+    --info-soft: #E6EEF8;
+    --info-text: #1B4A87;
+    --sidebar: #FDF1DF;
+    --sidebar-text: #1E1B16;
+    --canvas: #FDF1DF;
+    --highlight: #FFD84D;
+    --coral: #F26B4F;
+    --coral-ink: #B3341C;
+
+    /* Sémantique shadcn/ui, redéclarée ici (une variable calculée sur :root ne suit pas un
+       changement de --bg sur un descendant). */
+    --background: var(--bg);
+    --foreground: var(--text);
+    --card: var(--surface);
+    --card-foreground: var(--text);
+    --popover: var(--surface);
+    --popover-foreground: var(--text);
+    --primary: var(--accent);
+    --primary-foreground: var(--on-accent);
+    --secondary: var(--surface-2);
+    --secondary-foreground: var(--text);
+    --muted: var(--surface-2);
+    --muted-foreground: var(--text-2);
+    --destructive: var(--danger);
+    --destructive-foreground: var(--on-accent);
+    --input: var(--field);
+    --ring: var(--accent);
+    --tf-accent: var(--accent);
+    --tf-accent-text: var(--accent-text);
+    --tf-action: var(--accent);
+    --tf-action-hover: var(--accent-hover);
+    --tf-text: var(--text);
+    --tf-text-muted: var(--text-3);
+    --tf-bg: var(--canvas);
+    --tf-card: var(--surface);
+    --tf-border: var(--field);
+    --tf-font: var(--font-body);
+    --tf-font-title: var(--font-display);
+
+    /* Rayons : 14 (champs), 20 (cartes), 28 (panneaux), pilules (boutons). Les utilitaires
+       rounded-sm/md/lg/xl de Tailwind lisent ces mêmes variables. */
+    --radius: 14px;
+    --radius-xs: 6px;
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+    --radius-xl: 28px;
+    --radius-pill: 999px;
+    --radius-btn: 999px;
+    --radius-chip: 999px;
+    --radius-controle: 14px;
+
+    /* Fraunces (titres) + Inter (texte), auto-hébergées (layout racine, next/font/local). */
+    --font-display: var(--font-fraunces), "Iowan Old Style", Georgia, serif;
+    --font-body: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+
+  /* Pont Bootstrap du builder Form.io : composantes RVB de l'action et de l'erreur Gazette. */
+  :root .tf-admin {
+    --bs-primary-rgb: 107, 45, 92;
+    --bs-danger-rgb: 192, 49, 26;
+  }
+
+  /* L'aperçu du brouillon (/admin/forms/[id]/preview) rend la page publique : elle garde le socle
+     neutre de globals.css (tokens.ts) — rayons et couleurs d'erreur —, pas la peau de l'admin. */
+  .tf-admin .tf-page {
+    --radius: 6px;
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+    --radius-xl: 12px;
+    --radius-btn: 6px;
+    --radius-chip: 999px;
+    --radius-controle: 6px;
+    --danger: #B91C1C;
+    --danger-soft: #FEF2F2;
+    --danger-text: #991B1B;
+    --surface-2: #F5F5F5;
+    --input: #8A8A8A;
+    --bs-danger-rgb: 185, 28, 28;
+  }
+
+  /* Effets du preflight sur le DOM Form.io que Bootstrap ne recouvre pas (banc navigateur du
+     19/12/2026, styles calculés comparés à la cascade sans couches). La modale d'édition est
+     injectée dans <body>, hors de .tf-admin : sélecteurs non préfixés. */
+  .formio-dialog .formio-dialog-close {
+    /* Le preflight met le padding du bouton à 0 : 21 px de large, sous la cible de 24 px. */
+    padding: 1px 6px;
+    min-width: 24px;
+    min-height: 24px;
+  }
+  col,
+  colgroup {
+    /* border-style: solid du preflight rendrait visibles les border-width posées par .table. */
+    border-style: none;
+  }
+
+  .tf-admin {
+    min-height: 100vh;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-body);
+    font-size: var(--tk-s);
+    line-height: 1.5;
+  }
+
+  .tf-admin h1,
+  .tf-admin h2,
+  .tf-admin h3 {
+    font-family: var(--font-display);
+    color: var(--foreground);
+    line-height: 1.2;
+  }
+
+  /* Listes de contenu sans classe : le preflight retire les puces, Bootstrap ne les remet pas. */
+  :where(.tf-admin) ul:where(:not([class])) {
+    list-style: disc;
+  }
+  :where(.tf-admin) ol:where(:not([class])) {
+    list-style: decimal;
+  }
+
+  /* Bootstrap 5.3 colore les liens d'après --bs-link-color-rgb, pas --bs-link-color : sans ceci,
+     les liens sans classe restent bleus. Spécificité nulle ou presque : toute autre règle l'emporte. */
+  :where(.tf-admin) a:where(:not([class])) {
+    color: var(--primary);
+  }
+  :where(.tf-admin) a:where(:not([class]):hover) {
+    color: var(--accent-hover);
+  }
+
+  /* Focus clavier visible partout, jamais d'outline:none sans remplacement. */
+  .tf-admin a:focus-visible,
+  .tf-admin button:focus-visible,
+  .tf-admin input:focus-visible,
+  .tf-admin select:focus-visible,
+  .tf-admin textarea:focus-visible,
+  .tf-admin [tabindex]:focus-visible,
+  .tf-field-dialog :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /* --- Connexion --- */
+  .tf-login {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: var(--tk-space-3);
+  }
+  .tf-login-card {
+    width: 100%;
+    max-width: 26rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: var(--tk-space-5) var(--tk-space-4);
+  }
+  .tf-login-card h1 {
+    font-size: 1.5rem;
+    margin: 0 0 var(--tk-space-1);
+  }
+  .tf-login-card .tf-login-sub {
+    color: var(--muted-foreground);
+    font-size: var(--tk-xs);
+    margin-bottom: var(--tk-space-4);
+  }
+
+  /* --- Coque (piste Gazette) : rail d'icônes à gauche, barre haute, contenu ---
+     Le rail est la Sidebar shadcn (src/components/ui/sidebar.tsx) en largeur 6rem ; sous 768 px elle
+     devient un panneau (Sheet) ouvert par le bouton de la barre haute. */
+  .tf-skip {
+    position: absolute;
+    left: var(--tk-space-3);
+    top: -4rem;
+    z-index: 100;
+    padding: var(--tk-space-2) var(--tk-space-3);
+    background: var(--accent);
+    color: var(--on-accent);
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .tf-skip:focus {
+    top: var(--tk-space-2);
+  }
+  .tf-shell {
+    background: var(--background);
+  }
+  .tf-rail-header {
+    height: 4rem;
+    justify-content: center;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .tf-rail-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--tk-space-2);
+    color: var(--primary);
+    text-decoration: none;
+    border-radius: var(--radius-sm);
+  }
+  .tf-rail-brand-name {
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--foreground);
+  }
+  .tf-rail {
+    border-color: var(--border);
+  }
+  /* Rail (≥ 768 px) : libellé visible SOUS l'icône (nom accessible = libellé, jamais une infobulle). */
+  @media (min-width: 768px) {
+    .tf-rail-brand-name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+    /* Mise en page des entrées (icône au-dessus du libellé) : utilitaires md: de RAIL_ITEM
+       (AdminNav.tsx), seuls à battre les utilitaires de base de la Sidebar (truncate, size-4). */
+  }
+  .tf-rail .tf-rail-item[aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+  .tf-rail-footer .tf-account {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .tf-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: var(--tk-space-3);
+    min-height: 4rem;
+    padding: var(--tk-space-2) var(--tk-space-4);
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+  }
+  .tf-topbar-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--tk-space-2);
+    color: var(--foreground);
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .tf-topbar-mark {
+    color: var(--primary);
+  }
+  .tf-topbar-space {
+    min-width: 0;
+    padding-left: var(--tk-space-3);
+    border-left: 1px solid var(--border-strong);
+    color: var(--muted-foreground);
+    font-size: var(--tk-xs);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tf-topbar-account {
+    margin-left: auto;
+    min-width: 0;
+  }
+  .tf-account {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--tk-space-2) var(--tk-space-3);
+  }
+  .tf-admin-email {
+    color: var(--muted-foreground);
+    font-size: var(--tk-xs);
+    overflow-wrap: anywhere;
+  }
+  .tf-admin-main {
+    width: 100%;
+    max-width: 74rem;
+    margin: 0 auto;
+    padding: var(--tk-space-5) var(--tk-space-5) var(--tk-space-6);
+  }
+  .tf-admin-main-wide {
+    max-width: 100rem;
+  }
+  .tf-admin-main:focus {
+    outline: none;
+  }
+  .tf-admin-main > h1,
+  .tf-admin-main h1 {
+    font-size: 2rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin: 0 0 var(--tk-space-4);
+  }
+  /* Sous-pages de la section courante (Intégrations, Réglages), en pilules. */
+  .tf-subnav {
+    margin: 0 0 var(--tk-space-4);
+  }
+  .tf-subnav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tk-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .tf-subnav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0 var(--tk-space-3);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    background: var(--card);
+    color: var(--foreground);
+    font-size: var(--tk-xs);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .tf-subnav a:hover {
+    background: var(--secondary);
+  }
+  .tf-subnav a[aria-current="page"] {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+  @media (max-width: 767.98px) {
+    .tf-topbar {
+      padding: var(--tk-space-2) var(--tk-space-3);
+    }
+    .tf-topbar-account,
+    .tf-topbar-space {
+      display: none;
+    }
+    .tf-admin-main {
+      padding: var(--tk-space-4) var(--tk-space-3) var(--tk-space-6);
+    }
+    .tf-admin-main > h1,
+    .tf-admin-main h1 {
+      font-size: 1.625rem;
+    }
+  }
+
+  /* --- Cartes et tableaux --- */
+  .tf-card-admin {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: var(--tk-space-4);
+    margin-bottom: var(--tk-space-4);
+    /* Ancres (#apparence) : sous la barre haute collante, pas derrière. */
+    scroll-margin-top: 5rem;
+  }
+  .tf-card-admin > h2 {
+    font-size: 1.125rem;
+    margin: 0 0 var(--tk-space-3);
+  }
+  .tf-card-admin > .tf-card-note,
+  .tf-muted {
+    color: var(--muted-foreground);
+    font-size: var(--tk-xs);
+  }
+
+  /* Les tableaux défilent horizontalement sur petit écran au lieu d'écraser les colonnes. */
+  .tf-table-wrap {
+    overflow-x: auto;
+    /* Référence des .tf-sr-only (absolus) des cellules : sans elle, ils élargissent la page. */
+    position: relative;
+  }
+  .tf-admin table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--tk-xs);
+  }
+  .tf-admin th {
+    text-align: left;
+    color: var(--muted-foreground);
+    font-weight: 600;
+    padding: var(--tk-space-2) var(--tk-space-3) var(--tk-space-2) 0;
+    border-bottom: 1px solid var(--border-strong);
+    white-space: nowrap;
+  }
+  .tf-admin td {
+    padding: var(--tk-space-2) var(--tk-space-3) var(--tk-space-2) 0;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  /* La carte ferme déjà le tableau : pas de filet sous la dernière ligne. */
+  .tf-admin tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .tf-admin td .tf-mono,
+  .tf-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+  }
+
+  /* --- Badges d'état --- */
+  .tf-badge {
+    display: inline-block;
+    padding: 0 var(--tk-space-2);
+    border-radius: var(--radius-chip);
+    font-size: var(--tk-xs);
+    line-height: 1.6;
+    border: 1px solid var(--field);
+    color: var(--foreground);
+    white-space: nowrap;
+  }
+  .tf-badge-published {
+    background: var(--foreground);
+    border-color: var(--foreground);
+    color: var(--background);
+  }
+  .tf-badge-draft {
+    background: var(--muted);
+    border-color: var(--border-strong);
+  }
+  .tf-badge-archived {
+    color: var(--muted-foreground);
+    border-color: var(--border);
+  }
+  .tf-badge-failed {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: var(--on-accent);
+  }
+
+  /* --- Boutons et champs --- */
+  :is(.tf-admin, .tf-field-dialog) .tf-btn {
+    display: inline-block;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    border: 1px solid var(--primary);
+    border-radius: var(--radius-btn);
+    padding: 0.5rem 1rem;
+    font-size: var(--tk-xs);
+    font-weight: 600;
+    font-family: var(--font-body);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  :is(.tf-admin, .tf-field-dialog) .tf-btn:hover:not(:disabled) {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+    color: var(--on-accent);
+  }
+  :is(.tf-admin, .tf-field-dialog) .tf-btn:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  :is(.tf-admin, .tf-field-dialog) .tf-btn-secondary {
+    background: transparent;
+    color: var(--foreground);
+    border-color: var(--border-strong);
+  }
+  :is(.tf-admin, .tf-field-dialog) .tf-btn-secondary:hover:not(:disabled) {
+    color: var(--foreground);
+    background: var(--muted);
+    border-color: var(--border-strong);
+  }
+
+  /* Action secondaire d'une ligne de liste : sans contour, à côté de l'action principale. */
+  :is(.tf-admin, .tf-field-dialog) .tf-btn-quiet {
+    background: transparent;
+    color: var(--foreground);
+    border-color: transparent;
+  }
+  :is(.tf-admin, .tf-field-dialog) .tf-btn-quiet:hover:not(:disabled),
+  .tf-admin .tf-btn-quiet[data-popup-open] {
+    background: var(--muted);
+    border-color: transparent;
+    color: var(--foreground);
+  }
+
+  .tf-field {
+    margin-bottom: var(--tk-space-3);
+  }
+  .tf-field label {
+    display: block;
+    font-size: var(--tk-xs);
+    font-weight: 600;
+    margin-bottom: var(--tk-space-1);
+  }
+  .tf-admin .tf-input {
+    width: 100%;
+    min-height: 44px;
+    padding: var(--tk-space-2) var(--tk-space-3);
+    background: var(--card);
+    color: var(--foreground);
+    border: 1px solid var(--input);
+    border-radius: var(--radius-controle);
+    font-size: 1rem; /* 16 px : pas de zoom automatique iOS */
+    font-family: var(--font-body);
+  }
+  .tf-field .tf-help {
+    color: var(--muted-foreground);
+    font-size: var(--tk-xs);
+    margin-top: var(--tk-space-1);
+  }
+  .tf-field-error {
+    color: var(--danger-text);
+    font-size: var(--tk-xs);
+    margin-top: var(--tk-space-1);
+  }
+  /* Texte réservé aux technologies d'assistance (en-têtes de colonne, libellés). */
+  .tf-visually-hidden,
+  .tf-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .tf-published-success,
+  .tf-row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--tk-space-2);
+  }
+  /* Bloc « copier le lien » : bouton et champ tenus sur une seule ligne — le champ
+     rétrécit (base 18rem, plancher 8rem) au lieu de passer à la ligne, ce qui étirait
+     les boutons voisins en pilules géantes (défaut du 19/12/2026 sur /admin/forms/[id]). */
+  .tf-copy-link {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--tk-space-2);
+  }
+  .tf-copy-link .tf-btn {
+    flex: none;
+    white-space: nowrap;
+  }
+  .tf-copy-link .tf-input {
+    flex: 0 1 18rem;
+    min-width: 8rem;
+  }
+  .tf-copy-label {
+    display: inline-grid;
+    justify-items: center;
+  }
+  .tf-copy-label > span {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--tk-space-1);
+  }
+  .tf-copy-label > [data-shown="false"] {
+    visibility: hidden;
+  }
+  .tf-copy-error {
+    color: var(--danger-text);
+    font-size: var(--tk-xs);
+  }
+  .tf-duplicate summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .tf-duplicate form {
+    min-width: min(28rem, 75vw);
+    padding-top: var(--tk-space-2);
+  }
+  .tf-preview {
+    border: 1px solid var(--border);
+    padding: var(--tk-space-3);
+    max-width: 100%;
+    margin: 0 auto;
+    transition: max-width 160ms ease;
+  }
+  .tf-preview-phone {
+    max-width: 24rem;
+  }
+
+  @media (forced-colors: active) {
+    .tf-admin a:focus-visible,
+    .tf-admin button:focus-visible,
+    .tf-admin input:focus-visible,
+    .tf-admin select:focus-visible,
+    .tf-admin textarea:focus-visible,
+    .tf-admin [tabindex]:focus-visible {
+      outline: 2px solid CanvasText;
+    }
+  }
+
+  .tf-alert {
+    padding: var(--tk-space-2) var(--tk-space-3);
+    font-size: var(--tk-xs);
+    margin-bottom: var(--tk-space-3);
+    border: 1px solid var(--danger);
+    color: var(--danger-text);
+    background: var(--danger-soft);
+  }
+  .tf-alert-ok {
+    border-color: var(--success);
+    color: var(--success-text);
+    background: var(--success-soft);
+  }
+
+  /* Bandeau d'alerte de quota 80 % / 100 % (ADR 0001 §8.2), sous l'en-tête admin */
+  .tf-quota-banner {
+    padding: var(--tk-space-2) var(--tk-space-3);
+    font-size: var(--tk-xs);
+    border: 1px solid var(--warning);
+    color: var(--warning-text);
+    background: var(--warning-soft);
+  }
+  .tf-quota-banner p {
+    margin: 0;
+  }
+  .tf-quota-banner-critical {
+    border-color: var(--danger);
+    color: var(--danger-text);
+    background: var(--danger-soft);
+  }
+
+  /* Case à cocher (inscription : acceptation de la politique de confidentialité) */
+  .tf-checkbox-label {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--tk-space-2);
+    font-weight: 400;
+  }
+  .tf-checkbox-label input {
+    margin-top: 0.2em;
+    flex: none;
+  }
+
+  /* --- Builder --- */
+  .tf-builder-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--tk-space-2) var(--tk-space-3);
+    margin-bottom: var(--tk-space-3);
+  }
+  .tf-builder-version {
+    font-weight: 600;
+  }
+  /* Action de publication (dialogue B3) : séparée du builder par un petit espace en carte, sans marge
+     dans la barre collante du formulaire (G5). */
+  .tf-publish-controls {
+    margin-top: var(--tk-space-3);
+    margin-bottom: 0;
+  }
+  .tf-form-steps-bar .tf-publish-controls {
+    margin-top: 0;
+  }
+  /* Présentation choisie dans le builder (G9, I5) : une page, plusieurs étapes, une question. */
+  .tf-builder-layout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--tk-space-1) var(--tk-space-2);
+  }
+  .tf-builder-layout label {
+    font-weight: 600;
+  }
+  .tf-builder-layout .tf-input {
+    width: auto;
+    min-height: 44px;
+  }
+  .tf-builder-layout .tf-help {
+    flex-basis: 100%;
+    margin: 0;
+  }
+  .tf-builder-status {
+    color: var(--muted-foreground);
+    font-size: var(--tk-xs);
+    margin-right: auto;
+  }
+
+  /* --- Divers --- */
+  .tf-page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--tk-space-2) var(--tk-space-3);
+    margin-bottom: var(--tk-space-4);
+  }
+  .tf-page-head h1 {
+    margin: 0;
+    font-size: 1.5rem;
+  }
+  .tf-page-head .tf-page-actions {
+    margin-left: auto;
+    display: flex;
+    flex-wrap: wrap;
+    /* center : sans lui, les boutons s'étirent à la hauteur du bloc copier-le-lien
+       (champ 44 px) et deviennent des ovales — rayon pilule --radius-btn: 999px. */
+    align-items: center;
+    gap: var(--tk-space-2);
+  }
+  .tf-page-sub {
+    margin: var(--tk-space-1) 0 0;
+    color: var(--muted-foreground);
+    font-size: var(--tk-xs);
+  }
+
+  /* --- Tableau de bord (Phase 3, lot 3) : indicateurs du mois (maquette dashboard.html). --- */
+  .tf-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--tk-space-3);
+    margin-bottom: var(--tk-space-5);
+  }
+  .tf-kpi {
+    margin: 0;
+    padding: var(--tk-space-4);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+  .tf-kpi dt {
+    display: flex;
+    align-items: center;
+    gap: var(--tk-space-2);
+    font-size: var(--tk-xs);
+    font-weight: 600;
+    color: var(--muted-foreground);
+  }
+  .tf-kpi dd {
+    margin: 0;
+  }
+  .tf-kpi-val {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+  }
+  .tf-kpi-of {
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--muted-foreground);
+  }
+  .tf-kpi-note {
+    font-size: var(--tk-xs);
+    color: var(--muted-foreground);
+  }
+  .tf-kpi-main {
+    background: var(--secondary);
+  }
+  /* Seule alerte en couleur d'attention, toujours doublée d'un texte (structure UX §2). */
+  .tf-kpi-alert {
+    background: var(--warning-soft);
+    border-color: var(--warning);
+  }
+  .tf-kpi-alert dt,
+  .tf-kpi-alert .tf-kpi-val {
+    color: var(--warning-text);
+  }
+  .tf-kpi-alert .tf-kpi-note {
+    color: var(--foreground);
+  }
+
+  /* Barre recherche / filtre / tri de la liste des formulaires (maquette dashboard.html). */
+  .tf-list-filters {
+    display: grid;
+    grid-template-columns: minmax(14rem, 1.6fr) minmax(8rem, 0.7fr) minmax(10rem, 0.9fr) auto;
+    gap: var(--tk-space-3);
+    align-items: end;
+    margin-bottom: var(--tk-space-4);
+  }
+  .tf-list-filters .tf-field {
+    margin-bottom: 0;
+  }
+  .tf-count {
+    margin: 0;
+    padding-bottom: 0.55rem;
+    font-size: var(--tk-xs);
+    color: var(--muted-foreground);
+    white-space: nowrap;
+  }
+  .tf-search-wrap {
+    position: relative;
+  }
+  .tf-search-wrap svg {
+    position: absolute;
+    left: var(--tk-space-3);
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted-foreground);
+    pointer-events: none;
+  }
+  .tf-search-wrap .tf-input {
+    padding-left: 2.25rem;
+  }
+
+  /* États vide / sans résultat / erreur (structure UX §6) : le message dit quoi faire. */
+  .tf-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--tk-space-3);
+    margin-bottom: var(--tk-space-4);
+    padding: var(--tk-space-5) var(--tk-space-4);
+    text-align: center;
+    background: var(--card);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-lg);
+  }
+  .tf-state > svg {
+    color: var(--muted-foreground);
+  }
+  .tf-state h1,
+  .tf-state h2,
+  .tf-state h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  .tf-state p {
+    max-width: 34rem;
+    margin: 0;
+    color: var(--muted-foreground);
+  }
+  .tf-state-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--tk-space-2);
+    margin-top: var(--tk-space-2);
+  }
+  .tf-state-error {
+    border-style: solid;
+    border-color: var(--danger);
+    background: var(--danger-soft);
+  }
+  .tf-state-error h1,
+  .tf-state-error h2,
+  .tf-state-error h3 {
+    color: var(--danger-text);
+  }
+
+  /* Squelettes de chargement (loading.tsx) : mêmes formes que le contenu attendu. */
+  .tf-skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-space-2);
+  }
+  .tf-sk-title {
+    width: 14rem;
+    height: 2rem;
+    margin-bottom: var(--tk-space-2);
+  }
+  .tf-sk-sub {
+    width: 10rem;
+    height: 0.875rem;
+  }
+  .tf-sk-kpi {
+    height: 6.5rem;
+    border-radius: var(--radius-lg);
+  }
+  .tf-sk-row {
+    height: 3.5rem;
+    border-radius: var(--radius-md);
+  }
+
+  /* Liste des formulaires : un chiffre et sa précision dessous ; complétion TOUJOURS avec sa base (charte). */
+  .tf-row-slug {
+    display: block;
+    font-size: var(--tk-xs);
+    color: var(--muted-foreground);
+  }
+  .tf-cell-val {
+    display: block;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .tf-cell-note {
+    display: block;
+    font-size: var(--tk-xs);
+    color: var(--muted-foreground);
+  }
+
+  /* Filtres des écrans « Réponses » (par formulaire et transverse) : case et légendes. */
+  .tf-filters .tf-filters-grid {
+    margin-bottom: var(--tk-space-3);
+  }
+  .tf-failure-filter {
+    display: flex;
+    align-items: center;
+    gap: var(--tk-space-2);
+    margin-top: var(--tk-space-3);
+    font-size: var(--tk-xs);
+    font-weight: 600;
+  }
+  .tf-failure-filter input {
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: var(--accent);
+  }
+  .tf-legend {
+    margin-top: var(--tk-space-3);
+  }
+
+  /* Création rapide (QuickCreate) : adresse /f/… préfixée. Classes NON préfixées .tf-admin :
+     le dialogue shadcn est injecté dans <body>, hors de .tf-admin (jetons posés sur :root:has()). */
+  .tf-slug-wrap {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding-left: var(--tk-space-3);
+    color: var(--muted-foreground);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: var(--tk-xs);
+    background: var(--card);
+    border: 1px solid var(--input);
+    border-radius: var(--radius-controle);
+  }
+  .tf-slug-wrap:focus-within {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  .tf-slug-wrap input {
+    border: 0;
+    background: transparent;
+    outline: none;
+    box-shadow: none;
+  }
+  .tf-quick-create .tf-field:last-of-type {
+    margin-bottom: var(--tk-space-3);
+  }
+
+  @media (max-width: 1100px) {
+    .tf-kpis {
+      grid-template-columns: 1fr 1fr;
+    }
+    .tf-list-filters {
+      grid-template-columns: 1fr 1fr;
+    }
+    .tf-field-search {
+      grid-column: 1 / -1;
+    }
+    .tf-count {
+      grid-column: 1 / -1;
+      padding-bottom: 0;
+    }
+  }
+  @media (max-width: 767.98px) {
+    .tf-kpis {
+      grid-template-columns: 1fr;
+    }
+    .tf-list-filters {
+      grid-template-columns: 1fr;
+    }
+  }
+  .tf-deflist {
+    display: grid;
+    grid-template-columns: minmax(8rem, 14rem) 1fr;
+    gap: var(--tk-space-1) var(--tk-space-3);
+    font-size: var(--tk-xs);
+  }
+  .tf-deflist dt {
+    color: var(--muted-foreground);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .tf-deflist dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  /* Panneau étroit de l'éditeur : la valeur garde la moitié de la largeur. */
+  .tf-editor-pan .tf-deflist {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* Valeur d'une réponse : retours à la ligne gardés, informations d'un objet en liste. */
+  .tf-answer {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .tf-answer :is(dl, ol) {
+    margin: 0;
+  }
+
+  .tf-filters-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--tk-space-3);
+  }
+  .tf-filters-actions {
+    display: flex;
+    gap: var(--tk-space-2);
+    margin-top: var(--tk-space-3);
+  }
+  .tf-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--tk-space-2);
+    margin-top: var(--tk-space-4);
+  }
+  .tf-pagination-btn {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 var(--tk-space-2);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-btn);
+    color: var(--foreground);
+    text-decoration: none;
+    font-size: var(--tk-xs);
+  }
+  .tf-pagination-btn[aria-current="page"] {
+    background: var(--muted);
+    font-weight: 600;
+  }
+  .tf-pagination-ellipsis {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    color: var(--muted-foreground);
+  }
+  .tf-pagination-info {
+    color: var(--muted-foreground);
+    font-size: var(--tk-xs);
+  }
+  .tf-test-result {
+    font-size: var(--tk-xs);
+    margin-top: 0.25rem;
+  }
+
+  /* --- Page du formulaire en trois étapes (G5) --- */
+  .tf-form-steps-bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tk-space-2) var(--tk-space-3);
+    align-items: center;
+    background: var(--background);
+    border-bottom: 1px solid var(--border);
+    padding: var(--tk-space-2) 0;
+    margin-bottom: var(--tk-space-3);
+  }
+  .tf-form-status {
+    font-weight: 600;
+    font-size: var(--tk-xs);
+  }
+  .tf-form-status-muted {
+    color: var(--muted-foreground);
+    font-weight: 400;
+  }
+  .tf-steps-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tk-space-3);
+    border-bottom: 1px solid var(--border);
+    margin-bottom: var(--tk-space-4);
+  }
+  .tf-steps-nav a {
+    color: var(--foreground);
+    text-decoration: none;
+    padding: var(--tk-space-2) var(--tk-space-1);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    font-size: var(--tk-xs);
+  }
+  .tf-steps-nav a[aria-current="page"] {
+    border-bottom-color: var(--primary);
+    font-weight: 600;
+  }
+
+  /* --- Dialogue accessible (B3 / A1) --- */
+  .tf-dialog-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: grid;
+    place-items: center;
+    padding: var(--tk-space-4);
+    z-index: 100;
+  }
+  .tf-dialog {
+    background: var(--popover);
+    color: var(--popover-foreground);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    max-width: 32rem;
+    width: 100%;
+    padding: var(--tk-space-4);
+    max-height: calc(100vh - 2 * var(--tk-space-4));
+    overflow-y: auto;
+  }
+  .tf-dialog-title {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    margin: 0 0 var(--tk-space-3);
+  }
+  .tf-dialog-body {
+    margin-bottom: var(--tk-space-4);
+  }
+  .tf-dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tk-space-2);
+    justify-content: flex-end;
+  }
+
+  /* --- Frise du trajet d'une réponse (tableau de bord) --- */
+  .tf-frise {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .tf-frise li {
+    position: relative;
+    padding: 0 0 var(--tk-space-3) 1.5rem;
+    border-left: 2px solid var(--primary);
+    margin-left: 0.5rem;
+  }
+  .tf-frise li:last-child {
+    border-left-color: transparent;
+    padding-bottom: 0;
+  }
+  .tf-frise li::before {
+    content: "";
+    position: absolute;
+    left: -6px;
+    top: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--primary);
+  }
+  .tf-frise li.tf-frise-error {
+    border-left-color: var(--destructive);
+  }
+  .tf-frise li.tf-frise-error::before {
+    background: var(--destructive);
+  }
+  .tf-frise .tf-frise-time {
+    color: var(--muted-foreground);
+    font-size: var(--tk-xs);
+    font-variant-numeric: tabular-nums;
+  }
+  .tf-chiffres {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--tk-space-3);
+    margin-bottom: var(--tk-space-4);
+  }
+  .tf-chiffre {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: var(--tk-space-4);
+  }
+  .tf-chiffre .tf-chiffre-valeur {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .tf-chiffre .tf-chiffre-libelle {
+    color: var(--muted-foreground);
+    font-size: var(--tk-xs);
+    margin-top: var(--tk-space-1);
+  }
+  .tf-barre-abandon {
+    height: 10px;
+    background: var(--muted);
+    border-radius: var(--radius-chip);
+    position: relative;
+    min-width: 8rem;
+    overflow: hidden;
+  }
+  .tf-barre-abandon > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--primary);
+  }
+
+  /* --- Tableau de bord V2.4 : jauges en anneau et entonnoir par page --- */
+  .tf-anneaux {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--tk-space-3);
+  }
+  .tf-anneau {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: var(--tk-space-4);
+    text-align: center;
+  }
+  .tf-anneau-cercle {
+    position: relative;
+    width: 9rem;
+    height: 9rem;
+    margin: 0 auto;
+  }
+  .tf-anneau-cercle svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  /* Piste : --field tient ≥ 3:1 sur la carte en clair comme en sombre (contraste AA non-texte). */
+  .tf-anneau-track {
+    fill: none;
+    stroke: var(--field);
+    stroke-width: 10;
+  }
+  .tf-anneau-valeur {
+    fill: none;
+    stroke-width: 10;
+    stroke-linecap: round;
+  }
+  .tf-anneau-centre {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    pointer-events: none;
+  }
+  .tf-anneau-centre b {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .tf-anneau-centre span {
+    font-size: var(--tk-xs);
+    color: var(--muted-foreground);
+  }
+  .tf-anneau-libelle {
+    margin: var(--tk-space-2) 0 0;
+    font-size: var(--tk-xs);
+    color: var(--muted-foreground);
+  }
+  .tf-barre-arrivees {
+    display: inline-block;
+    height: 10px;
+    background: var(--muted);
+    border-radius: var(--radius-chip);
+    min-width: 6rem;
+    overflow: hidden;
+    vertical-align: middle;
+    margin-right: var(--tk-space-2);
+  }
+  .tf-barre-arrivees > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--primary);
+  }
+
+  /* --- Aperçu du brouillon (B3) --- */
+  .tf-preview-banner {
+    background: var(--muted);
+    color: var(--foreground);
+    border-bottom: 2px solid var(--primary);
+    padding: var(--tk-space-2) var(--tk-space-3);
+    font-size: var(--tk-xs);
+    font-weight: 600;
+  }
+  .tf-preview-empty {
+    padding: var(--tk-space-4);
+  }
+  .tf-preview-after {
+    margin-top: var(--tk-space-4);
+    overflow-wrap: anywhere;
+  }
+  .tf-variables {
+    margin-bottom: var(--tk-space-3);
+  }
+  .tf-variables summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .tf-variables ul {
+    margin: var(--tk-space-2) 0 0;
+    padding-left: var(--tk-space-4);
+    overflow-wrap: anywhere;
+  }
+  .tf-preview-back {
+    margin-top: var(--tk-space-3);
+    text-align: center;
+    font-size: var(--tk-xs);
+  }
+  @media (max-width: 640px) {
+    .tf-chiffres {
+      grid-template-columns: 1fr;
+    }
+    .tf-anneaux {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* --- Mapping CRM --- */
+  .tf-mapping-editor {
+    display: grid;
+    gap: var(--tk-space-3);
+  }
+  .tf-mapping-editor th small {
+    display: block;
+    color: var(--muted-foreground);
+    font-weight: 400;
+  }
+  .tf-mapping-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: var(--tk-space-3);
+  }
+  .tf-mapping-options label {
+    font-weight: 600;
+  }
+  .tf-mapping-preview {
+    border-left: 4px solid var(--primary);
+    background: var(--muted);
+    padding: var(--tk-space-3);
+  }
+  .tf-mapping-preview h3 {
+    margin-top: 0;
+  }
+  .tf-mapping-json {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  .tf-check {
+    display: flex;
+    align-items: center;
+    gap: var(--tk-space-2);
+  }
+
+  /* --- Connexions --- */
+  .tf-connection-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: var(--tk-space-3);
+    margin-bottom: var(--tk-space-4);
+  }
+  .tf-connection-stats .tf-card-admin {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-space-1);
+    margin: 0;
+  }
+  .tf-connection-stats strong {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+  }
+  .tf-connection-stats span,
+  .tf-card-admin > .tf-help {
+    color: var(--muted-foreground);
+    font-size: var(--tk-xs);
+  }
+  .tf-connection-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tk-space-2);
+    margin-bottom: var(--tk-space-3);
+  }
+  .tf-page-head-compact {
+    margin-bottom: var(--tk-space-3);
+  }
+  .tf-page-head-compact h2 {
+    margin: 0;
+    font-size: 1.125rem;
+  }
+
+  @media (max-width: 575.98px) {
+    .tf-card-admin {
+      padding: var(--tk-space-3);
+    }
+    .tf-deflist {
+      grid-template-columns: 1fr;
+    }
+    .tf-deflist dd {
+      margin-bottom: var(--tk-space-2);
+    }
+  }
+
+  /* --- Éditeur de thème : réglages à gauche, aperçu en direct de la page publique ---
+     L'aperçu lit les variables --tf-* posées par themeStyle(), comme la page publique (form.css). */
+  .tf-theme-editor {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+    gap: var(--tk-space-4);
+    align-items: start;
+  }
+  .tf-theme-group {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: var(--tk-space-3);
+    margin: 0 0 var(--tk-space-3);
+  }
+  .tf-theme-group legend {
+    font-weight: 600;
+    padding: 0 var(--tk-space-1);
+  }
+  .tf-theme-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tk-space-2);
+    margin-bottom: var(--tk-space-2);
+  }
+  .tf-admin .tf-theme-swatch {
+    display: flex;
+    align-items: center;
+    gap: var(--tk-space-2);
+    min-height: 44px;
+    padding: var(--tk-space-1) var(--tk-space-3) var(--tk-space-1) var(--tk-space-1);
+    background: var(--card);
+    color: var(--foreground);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-btn);
+    font: inherit;
+    font-size: var(--tk-xs);
+    cursor: pointer;
+  }
+  .tf-admin .tf-theme-swatch[aria-pressed="true"] {
+    border: 2px solid var(--foreground);
+    font-weight: 600;
+  }
+  .tf-theme-swatch-color {
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--field);
+    border-radius: var(--radius-pill);
+  }
+  .tf-theme-colors {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: 0 var(--tk-space-3);
+  }
+  .tf-theme-color-row {
+    display: flex;
+    align-items: center;
+    gap: var(--tk-space-2);
+  }
+  .tf-theme-color {
+    width: 44px;
+    height: 44px;
+    padding: 2px;
+    background: var(--card);
+    border: 1px solid var(--field);
+    border-radius: var(--radius-controle);
+    cursor: pointer;
+  }
+  .tf-theme-warning {
+    border-left: 2px solid var(--destructive);
+    padding: var(--tk-space-2) 0 var(--tk-space-2) var(--tk-space-3);
+    font-size: var(--tk-xs);
+    margin: 0;
+  }
+  .tf-theme-radio {
+    display: flex;
+    align-items: center;
+    gap: var(--tk-space-2);
+    min-height: 44px;
+  }
+  .tf-theme-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tk-space-2);
+  }
+  .tf-theme-preview-title {
+    font-size: 1.1rem;
+    margin: 0 0 var(--tk-space-2);
+  }
+  .tf-theme-preview {
+    color-scheme: light;
+    max-width: 22rem;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--tf-bg);
+    color: var(--tf-text);
+    font-family: var(--tf-font);
+    font-size: 0.9375rem;
+    border: 1px solid var(--field);
+  }
+  .tf-theme-preview-header {
+    display: flex;
+    justify-content: center;
+    padding: var(--tk-space-2) var(--tk-space-3);
+    background: var(--tf-card, #fff);
+    border-top: 4px solid var(--tf-accent);
+    border-bottom: 1px solid var(--tf-border);
+    overflow-wrap: anywhere;
+  }
+  .tf-theme-preview-header img {
+    max-width: 100%;
+    height: 32px;
+    width: auto;
+  }
+  .tf-theme-preview-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-space-1);
+    padding: var(--tk-space-3);
+  }
+  .tf-theme-preview-form-title {
+    font-weight: 700;
+    font-size: 1.125rem;
+    margin: 0 0 var(--tk-space-2);
+    overflow-wrap: anywhere;
+  }
+  .tf-theme-preview-label {
+    font-weight: 600;
+  }
+  .tf-theme-preview-input {
+    display: block;
+    height: 40px;
+    background: var(--tf-card, #fff);
+    border: 1px solid var(--tf-border);
+    border-radius: var(--radius-controle);
+    margin-bottom: var(--tk-space-2);
+  }
+  .tf-theme-preview-button {
+    display: block;
+    text-align: center;
+    padding: var(--tk-space-2);
+    background: var(--tf-action);
+    color: var(--on-accent, #fff);
+    font-weight: 700;
+    border-radius: var(--radius-btn);
+  }
+  .tf-theme-preview-muted {
+    color: var(--tf-text-muted);
+    font-size: 0.8125rem;
+    margin: var(--tk-space-2) 0 0;
+  }
+
+  @media (max-width: 900px) {
+    .tf-theme-editor {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ==========================================================================================
+     Éditeur /admin/forms/[id] — enveloppe piste C autour du builder Form.io (Phase 3 lot 4).
+     Maquette piste-c-gazette/editeur.html + structure.md §3/§7. Le canevas garde le look
+     Bootstrap 5 assumé (couche thirdparty) : l'enveloppe ne touche que sa grille, sa barre, sa
+     palette et son panneau. La barre latérale native du builder est masquée ci-dessous :
+     remplacée par la palette React, qui pilote le builder par son propre mécanisme de dépôt
+     (onDrop — builder-dom.ts), glisser-déposer dragula compris.
+     ========================================================================================== */
+  .tf-editor {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-space-3);
+  }
+  .tf-editor-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--tk-space-2) var(--tk-space-3);
+    padding: var(--tk-space-3);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    /* Sous la barre haute (4rem) : l'état d'enregistrement et ses boutons restent à l'écran. Au-dessus des
+       outils d'un champ (1001), sous les fenêtres (10000). */
+    position: sticky;
+    top: 4rem;
+    z-index: 1010;
+  }
+  .tf-editor-bar-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--tk-space-2) var(--tk-space-3);
+  }
+  .tf-editor-bar-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--tk-space-2);
+  }
+  .tf-editor-back {
+    white-space: nowrap;
+  }
+  .tf-editor-title {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: min(22rem, 100%);
+  }
+  .tf-editor-title label {
+    font-size: var(--tk-xs);
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .tf-editor-title .tf-input {
+    font-weight: 700;
+    font-size: 1.0625rem;
+  }
+  .tf-editor-save-state {
+    margin: 0 auto 0 0;
+    font-size: var(--tk-xs);
+    color: var(--text-2);
+  }
+  .tf-editor-save-state[data-unsaved] {
+    padding: 0.25rem 0.75rem;
+    background: var(--warning-soft);
+    border: 1px solid var(--warning);
+    border-radius: var(--radius-pill);
+    color: var(--warning-text);
+    font-weight: 600;
+  }
+  .tf-editor-notice {
+    flex-basis: 100%;
+    margin: 0;
+    padding: var(--tk-space-2) var(--tk-space-3);
+    background: var(--success-soft);
+    border-radius: var(--radius-sm);
+    color: var(--success-text);
+    font-size: var(--tk-xs);
+    font-weight: 600;
+  }
+  .tf-editor-toggles {
+    display: none;
+    align-items: center;
+    gap: var(--tk-space-2);
+  }
+  .tf-editor-count {
+    margin-right: auto;
+    font-size: var(--tk-xs);
+    color: var(--text-2);
+  }
+  .tf-editor-grid {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr) 320px;
+    gap: var(--tk-space-3);
+    align-items: start;
+  }
+  .tf-editor-palette,
+  .tf-editor-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: var(--tk-space-3);
+    min-width: 0;
+  }
+  .tf-editor-palette h2,
+  .tf-editor-panel h2,
+  .tf-editor-pan h2 {
+    font-size: 1rem;
+    margin: 0 0 var(--tk-space-2);
+  }
+  .tf-editor-palette-head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-space-2);
+    margin-bottom: var(--tk-space-2);
+  }
+  .tf-editor-palette-count {
+    margin: 0;
+    font-size: var(--tk-xs);
+    color: var(--text-2);
+  }
+  .tf-editor-palette-empty {
+    padding: var(--tk-space-2) 0;
+  }
+  .tf-editor-palette-group {
+    border-top: 1px solid var(--border);
+  }
+  .tf-editor-palette-group summary {
+    cursor: pointer;
+    padding: var(--tk-space-2) 0;
+    font-weight: 600;
+    min-height: 44px;
+  }
+  .tf-editor-palette-list {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 var(--tk-space-2);
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-space-1);
+  }
+  .tf-editor-palette-item {
+    display: flex;
+    align-items: center;
+    gap: var(--tk-space-2);
+    width: 100%;
+    min-height: 44px;
+    text-align: left;
+    padding: var(--tk-space-2);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-controle);
+    font: inherit;
+    color: var(--text);
+    cursor: grab;
+  }
+  .tf-editor-palette-item:hover {
+    background: var(--surface-hover);
+    border-color: var(--accent);
+  }
+  .tf-editor-palette-item[aria-disabled="true"] {
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--text-2);
+    cursor: not-allowed;
+  }
+  .tf-editor-palette-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .tf-editor-palette-text small {
+    font-size: var(--tk-xs);
+    color: var(--text-2);
+  }
+  .tf-editor-palette-glyph {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    border-radius: var(--radius-sm);
+    font-size: var(--tk-xs);
+    font-weight: 700;
+  }
+  .tf-editor-drawer-close {
+    display: none;
+  }
+  .tf-editor-stage {
+    min-width: 0;
+  }
+  .tf-editor-sheet {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: var(--tk-space-4);
+    box-shadow: var(--shadow-sm);
+  }
+  .tf-editor-sheet-hint {
+    margin: 0 0 var(--tk-space-3);
+    font-size: var(--tk-xs);
+    color: var(--text-2);
+  }
+  .tf-editor-canvas {
+    min-width: 0;
+  }
+  /* Barre latérale native du builder masquée (remplacée par la palette React, lot 4) : le
+     canevas .formarea occupe toute la largeur. Portée limitée à l'éditeur. */
+  .tf-editor-canvas .formcomponents {
+    display: none;
+  }
+  .tf-editor-canvas .formarea {
+    flex: 0 0 100%;
+    width: 100%;
+    max-width: 100%;
+  }
+  .tf-editor-canvas .formbuilder {
+    --bs-gutter-x: 0;
+  }
+  /* Composant sélectionné : classe native du builder, recolorée Gazette (contour visible, ne
+     repose pas sur la seule couleur : le panneau Champ s'ouvre aussi). */
+  .tf-editor-canvas .builder-component.builder-component-selected {
+    border-color: var(--accent);
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  /* Outils du champ survolé ou sélectionné : gabarit de builder-templates.ts. */
+  .tf-editor-canvas .component-btn-group {
+    gap: 2px;
+    top: 2px;
+    right: 2px;
+    margin: 0;
+    padding: 2px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-sm);
+  }
+  .tf-editor-canvas .component-btn-group .component-settings-button {
+    float: none;
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-xs);
+    box-shadow: none;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .tf-editor-canvas .component-btn-group .component-settings-button:hover {
+    background: var(--accent-soft);
+    color: var(--accent-text);
+  }
+  .tf-editor-canvas .component-btn-group .component-settings-button-remove {
+    color: var(--danger-text);
+  }
+  .tf-editor-canvas .component-btn-group .component-settings-button-remove:hover {
+    background: var(--danger-soft);
+    color: var(--danger-text);
+  }
+  .tf-editor-canvas .component-btn-group .component-settings-button-move {
+    cursor: grab;
+  }
+  .tf-editor-canvas .component-btn-group .component-settings-button-paste {
+    display: none;
+  }
+  .tf-editor-canvas .builder-component-selected > .component-btn-group {
+    display: flex;
+  }
+
+  /* Icônes de Form.io (« bi bi-… ») : sa police d'icônes n'est pas chargée, les plus utiles sont dessinées
+     ici (tracés lucide). */
+  :is(.tf-editor-canvas, .formio-dialog) .bi {
+    --tf-icon: none;
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.125em;
+    background: currentColor;
+    mask: var(--tf-icon) center / contain no-repeat;
+  }
+  .tf-editor-canvas .component-settings-button .bi {
+    width: 18px;
+    height: 18px;
+  }
+  :is(.tf-editor-canvas, .formio-dialog) .bi-question-circle {
+    --tf-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5M12 17h.01'/%3E%3C/svg%3E");
+  }
+  :is(.tf-editor-canvas, .formio-dialog) :is(.bi-plus-lg, .bi-plus-square) {
+    --tf-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");
+  }
+  :is(.tf-editor-canvas, .formio-dialog) :is(.bi-dash, .bi-dash-square) {
+    --tf-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
+  }
+  :is(.tf-editor-canvas, .formio-dialog) :is(.bi-x-circle, .bi-x-circle-fill) {
+    --tf-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m15 9-6 6M9 9l6 6'/%3E%3C/svg%3E");
+  }
+  :is(.tf-editor-canvas, .formio-dialog) .bi-trash {
+    --tf-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M10 11v6M14 11v6M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/%3E%3C/svg%3E");
+  }
+  :is(.tf-editor-canvas, .formio-dialog) :is(.bi-pencil, .bi-pencil-fill, .bi-pencil-square) {
+    --tf-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M21.2 6.8a1 1 0 0 0-4-4L3.8 16.2a2 2 0 0 0-.5.8L2 21.4a.5.5 0 0 0 .6.6l4.4-1.3a2 2 0 0 0 .8-.5zM15 5l4 4'/%3E%3C/svg%3E");
+  }
+  :is(.tf-editor-canvas, .formio-dialog) .bi-list {
+    --tf-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 5h16M4 12h16M4 19h16'/%3E%3C/svg%3E");
+  }
+  :is(.tf-editor-canvas, .formio-dialog) .bi-calendar {
+    --tf-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M16 2v3M3 9h18M8 2v3'/%3E%3Crect x='3' y='3' width='18' height='18' rx='2'/%3E%3C/svg%3E");
+  }
+  :is(.tf-editor-canvas, .formio-dialog) .bi-clock {
+    --tf-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 6v6l4 2'/%3E%3C/svg%3E");
+  }
+  :is(.tf-editor-canvas, .formio-dialog) .bi-copy {
+    --tf-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2'/%3E%3Crect width='14' height='14' x='8' y='8' rx='2'/%3E%3C/svg%3E");
+  }
+  :is(.tf-editor-canvas, .formio-dialog) .bi-clipboard {
+    --tf-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 14h8M16 4h2a2 2 0 0 1 2 2v2.37M17 17l3-3-3-3M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-.37'/%3E%3Crect x='8' y='2' width='8' height='4' rx='1'/%3E%3C/svg%3E");
+  }
+  :is(.tf-editor-canvas, .formio-dialog) .bi-braces {
+    --tf-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1'/%3E%3C/svg%3E");
+  }
+  :is(.tf-editor-canvas, .formio-dialog) .bi-arrows-move {
+    --tf-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2v20M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M5 9l-3 3 3 3M9 5l3-3 3 3'/%3E%3C/svg%3E");
+  }
+
+  /* Fenêtre de réglages d'un champ (gabarit de builder-templates.ts), injectée dans <body> : la fenêtre
+     tient dans l'écran, seuls les réglages défilent, les boutons restent toujours visibles en bas. */
+  .formio-dialog.formio-dialog-theme-default:has(.tf-field-dialog) {
+    --bs-primary-rgb: 107, 45, 92;
+    --bs-link-color-rgb: 85, 35, 74;
+    --bs-nav-tabs-link-active-color: var(--accent-text);
+    display: grid;
+    place-items: center;
+    padding: var(--tk-space-3);
+    overflow: hidden;
+    color: var(--text);
+    font-size: 1rem;
+  }
+  .formio-dialog:has(.tf-field-dialog) .formio-dialog-content {
+    display: flex;
+    width: min(72rem, 100%);
+    /* 20 px en haut et en bas : `.component-settings` de Form.io les impose avec !important. */
+    max-height: calc(100dvh - 40px);
+    padding: 0;
+    overflow: hidden;
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .formio-dialog:has(.tf-field-dialog) .formio-dialog-content:focus {
+    outline: none;
+  }
+  .formio-dialog:has(.tf-field-dialog) .formio-dialog-content > [ref="dialogContents"]:empty {
+    display: none;
+  }
+  .formio-dialog:has(.tf-field-dialog) :is([ref="dialogContents"]:not(.formio-dialog-content), .component-edit-container) {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+  }
+  .formio-dialog:has(.tf-field-dialog) .formio-dialog-close {
+    top: var(--tk-space-2);
+    right: var(--tk-space-2);
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .tf-field-dialog {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+  .tf-field-dialog-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--tk-space-3);
+    padding: var(--tk-space-3) 4rem var(--tk-space-2) var(--tk-space-4);
+  }
+  .tf-field-dialog h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    line-height: 1.3;
+  }
+  .tf-field-dialog-body {
+    flex: 1;
+    min-height: 0;
+    padding: var(--tk-space-2) var(--tk-space-4) var(--tk-space-4);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .tf-field-dialog-split {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+    gap: var(--tk-space-4);
+  }
+  .tf-field-dialog .component-edit-tabs {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+  }
+  .tf-field-dialog .nav-tabs {
+    --bs-nav-link-color: var(--text-2);
+    --bs-nav-link-hover-color: var(--accent-text);
+    --bs-nav-tabs-link-active-color: var(--accent-text);
+  }
+  .tf-field-dialog .nav-tabs .nav-link.active {
+    font-weight: 600;
+  }
+  .tf-field-dialog .btn-primary {
+    --bs-btn-bg: var(--surface);
+    --bs-btn-color: var(--accent-text);
+    --bs-btn-border-color: var(--accent);
+    --bs-btn-hover-bg: var(--accent-soft);
+    --bs-btn-hover-color: var(--accent-text);
+    --bs-btn-hover-border-color: var(--accent);
+    --bs-btn-active-bg: var(--accent-soft);
+    --bs-btn-active-color: var(--accent-text);
+    --bs-btn-active-border-color: var(--accent);
+  }
+  .tf-field-dialog-preview {
+    position: sticky;
+    top: 0;
+    min-width: 0;
+    padding: var(--tk-space-3);
+    background: var(--surface-2);
+    border-radius: var(--radius-md);
+  }
+  .tf-field-dialog-preview h3 {
+    margin: 0 0 var(--tk-space-2);
+    font-size: var(--tk-s);
+    font-weight: 600;
+  }
+  .tf-field-dialog-help {
+    margin: var(--tk-space-2) 0 0;
+    color: var(--text-2);
+    font-size: var(--tk-xs);
+  }
+  .tf-field-dialog-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--tk-space-2) var(--tk-space-3);
+    padding: var(--tk-space-3) var(--tk-space-4);
+    background: var(--surface);
+    border-top: 1px solid var(--border-strong);
+  }
+  .tf-field-dialog-foot p {
+    flex: 1 1 16rem;
+    margin: 0;
+    color: var(--text-2);
+    font-size: var(--tk-xs);
+  }
+  .tf-field-dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tk-space-2);
+  }
+  .tf-field-dialog .tf-btn {
+    min-height: 44px;
+  }
+  @media (max-width: 767.98px) {
+    .formio-dialog.formio-dialog-theme-default:has(.tf-field-dialog) {
+      padding: 0;
+    }
+    .formio-dialog:has(.tf-field-dialog) .formio-dialog-content {
+      height: 100dvh;
+      max-height: none;
+      margin-block: -20px;
+      border-radius: 0;
+    }
+    .tf-field-dialog-head {
+      padding-left: var(--tk-space-3);
+    }
+    .tf-field-dialog-body {
+      padding: var(--tk-space-2) var(--tk-space-3) var(--tk-space-3);
+    }
+    .tf-field-dialog-split {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .tf-field-dialog-preview {
+      position: static;
+    }
+    .tf-field-dialog-foot {
+      padding: var(--tk-space-2) var(--tk-space-3);
+    }
+    .tf-field-dialog-foot p {
+      display: none;
+    }
+    .tf-field-dialog-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
+    }
+    .tf-field-dialog-actions .tf-btn {
+      padding-inline: var(--tk-space-2);
+    }
+  }
+
+  /* Onglets du panneau « Réglages » (défaut du 19/12/2026) : à ≥ 1200 px, .tf-editor-grid donne
+     au panneau une colonne fixe de 320 px, soit ~286 px utiles après padding (1rem × 2) et
+     bordure. Les trois onglets avec padding horizontal 1rem dépassaient (~320 px) et
+     « Apparence » était coupé au bord de la carte. Padding horizontal réduit à 0.5rem
+     (~273 px pour « Champ / Formulaire / Apparence » en semibold 16 px) et flex-wrap en filet
+     de sécurité : si la police de repli est plus large que prévu, les onglets passent sur deux
+     lignes au lieu d'être coupés. Sous 1200 px le panneau occupe toute la largeur (ou devient
+     un tiroir) : les onglets y tiennent de toute façon. */
+  .tf-editor-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tk-space-1);
+    border-bottom: 1px solid var(--border);
+    margin-bottom: var(--tk-space-3);
+  }
+  .tf-editor-tab {
+    padding: var(--tk-space-2) var(--tk-space-2);
+    min-height: 44px;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    font: inherit;
+    font-weight: 600;
+    color: var(--text-2);
+    cursor: pointer;
+  }
+  .tf-editor-tab[aria-selected="true"] {
+    color: var(--accent-text);
+    border-bottom-color: var(--accent);
+  }
+  .tf-editor-pan-empty p {
+    color: var(--text-2);
+  }
+  .tf-editor-pan-actions {
+    display: flex;
+    gap: var(--tk-space-2);
+    margin: var(--tk-space-2) 0;
+  }
+  .tf-editor-pan-links {
+    list-style: none;
+    margin: var(--tk-space-3) 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--tk-space-2);
+  }
+  .tf-editor-linklike {
+    background: none;
+    border: none;
+    padding: 0;
+    min-height: 24px;
+    font: inherit;
+    color: var(--accent-text);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  /* Palette à côté du canevas : elle reste à l'écran (sous la barre haute, 4rem) et défile seule, la
+     bibliothèque de widgets n'est donc plus tout en bas de la page sous un formulaire court. */
+  @media (min-width: 1024px) {
+    .tf-editor-palette {
+      position: sticky;
+      top: calc(4.5rem + var(--tf-editor-bar-height, 0px));
+      max-height: calc(100vh - 5.5rem - var(--tf-editor-bar-height, 0px));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+  }
+
+  /* Deux colonnes intermédiaires : le panneau passe sous le canevas. */
+  @media (max-width: 1199.98px) {
+    .tf-editor-grid {
+      grid-template-columns: 240px minmax(0, 1fr);
+    }
+    .tf-editor-panel {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* Sous 1024 px (390 px compris) : palette et panneau deviennent des panneaux repliables
+     commandés par les boutons « Champs » / « Réglages » (un seul ouvert à la fois, état React),
+     le canevas occupe l'écran. Écart assumé avec la maquette : les panneaux s'ouvrent dans le
+     flux plutôt qu'en surimpression (pas de piège de focus supplémentaire). */
+  @media (max-width: 1023.98px) {
+    .tf-editor-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    /* La barre entière prendrait trop de hauteur : seuls l'état et les boutons restent à l'écran. */
+    .tf-editor-bar {
+      display: contents;
+    }
+    .tf-editor-bar-right {
+      position: sticky;
+      top: 4rem;
+      z-index: 1010;
+      padding: var(--tk-space-2);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+    .tf-editor-toggles {
+      display: flex;
+    }
+    .tf-editor-drawer-close {
+      display: inline-flex;
+      margin-bottom: var(--tk-space-2);
+    }
+    .tf-editor-palette,
+    .tf-editor-panel {
+      display: none;
+    }
+    .tf-editor-palette[data-open="true"],
+    .tf-editor-panel[data-open="true"] {
+      display: block;
+    }
+  }
+
+  /* ==========================================================================================
+     Pages d'espace (Phase 3, lot 3b) : Analytique, Intégrations, Réglages, connexion et compte.
+     Mêmes jetons Gazette ; aucune couleur codée en dur, aucun style en ligne hors valeurs calculées
+     (largeur d'une barre).
+     ========================================================================================== */
+
+  /* Action destructive (supprimer, révoquer, retirer, effacer, résilier) : contour et texte en
+     couleur d'erreur, jamais la couleur d'action prune ; le libellé dit toujours ce qui est détruit.
+     --danger-text sur blanc ou écru ≥ 7:1, contour --danger ≥ 3:1 (composant non textuel). */
+  :is(.tf-admin, .tf-field-dialog) .tf-btn-danger {
+    background: transparent;
+    color: var(--danger-text);
+    border-color: var(--danger);
+  }
+  :is(.tf-admin, .tf-field-dialog) .tf-btn-danger:hover:not(:disabled) {
+    background: var(--danger-soft);
+    border-color: var(--danger-text);
+    color: var(--danger-text);
+  }
+
+  /* Titre de second bloc dans une même carte (« Invitations en attente », « Export de l'espace »). */
+  .tf-card-admin > h2:not(:first-child),
+  .tf-card-admin > .tf-alert + h2 {
+    margin-top: var(--tk-space-4);
+  }
+  .tf-card-admin > .tf-muted + .tf-btn,
+  .tf-card-admin > p + .tf-row-actions {
+    margin-top: var(--tk-space-2);
+  }
+  .tf-card-foot {
+    margin: var(--tk-space-3) 0 0;
+  }
+
+  /* Actions d'une ligne de tableau : boutons texte, retour à la ligne plutôt qu'écrasement. */
+  .tf-row-actions .tf-input {
+    width: auto;
+  }
+  .tf-admin td .tf-row-actions .tf-btn {
+    white-space: nowrap;
+  }
+  /* Liste des formulaires (FormsExplorer) : une ligne par formulaire, actions sur une seule ligne à
+     droite. La colonne d'actions a déjà débordé de la carte à 1024 et 1440 px ; ce qui l'évite :
+     - les actions sont une grille DANS la cellule (un td en display: flex sort du tableau) ;
+     - leur largeur est fixe et courte : pas de champ d'adresse, sauf en secours sous les boutons, où il
+       ne compte pas dans la largeur de la colonne (width: 0 ; min-width: 100%) ;
+     - les dates sont sous le nom et sous le nombre de réponses, pas en colonnes : cinq colonnes, qui
+       tiennent à partir de 1366 px. En dessous, chaque ligne passe sur deux étages (nom et actions, puis
+       chiffres) ; sous 1024 px, les pastilles ont leur propre étage ; sous 768 px, en carte.
+     À revérifier avec un titre long ET un échec de transmission : une liste courte tient toujours. */
+  .tf-admin .tf-forms-table td {
+    vertical-align: middle;
+    padding-block: var(--tk-space-3);
+    white-space: nowrap;
+  }
+  .tf-admin .tf-forms-table .tf-cell-form {
+    min-width: 10rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .tf-cell-form > a {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .tf-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tk-space-1);
+  }
+  .tf-admin .tf-forms-table :is(th, td):last-child {
+    padding-right: 0;
+  }
+  .tf-form-actions {
+    display: grid;
+    grid-auto-flow: column;
+    justify-content: end;
+    align-items: center;
+    gap: var(--tk-space-1);
+  }
+  .tf-admin .tf-form-actions .tf-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--tk-space-1);
+    padding-inline: 0.75rem;
+    white-space: nowrap;
+  }
+  .tf-copy-fallback {
+    grid-row: 2;
+    /* Sous les trois boutons : les colonnes sont implicites, « 1 / -1 » n'en couvrirait qu'une. */
+    grid-column: 1 / span 3;
+    display: grid;
+    gap: var(--tk-space-1);
+    width: 0;
+    min-width: 100%;
+    white-space: normal;
+  }
+  .tf-copy-fallback .tf-input {
+    font-size: var(--tk-xs);
+  }
+  @media (max-width: 1365.98px) {
+    .tf-admin .tf-forms-table,
+    .tf-admin .tf-forms-table tbody {
+      display: block;
+    }
+    .tf-admin .tf-forms-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+    .tf-admin .tf-forms-table tbody tr {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: var(--tk-space-3);
+      padding: var(--tk-space-3) 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .tf-admin .tf-forms-table tbody tr:first-child {
+      padding-top: 0;
+    }
+    .tf-admin .tf-forms-table tbody tr:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+    .tf-admin .tf-forms-table tbody td {
+      display: block;
+      grid-column: span 2;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      text-align: left;
+      white-space: normal;
+    }
+    .tf-admin .tf-forms-table tbody td[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      font-size: var(--tk-xs);
+      font-weight: 600;
+      color: var(--muted-foreground);
+    }
+    .tf-admin .tf-forms-table .tf-cell-form {
+      grid-area: 1 / 1 / 2 / 4;
+    }
+    .tf-admin .tf-forms-table .tf-cell-actions {
+      grid-area: 1 / 4 / 2 / -1;
+    }
+  }
+  @media (max-width: 1023.98px) {
+    .tf-admin .tf-forms-table tbody td[data-label] {
+      grid-column: span 3;
+    }
+    .tf-admin .tf-forms-table tbody .tf-cell-status {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 767.98px) {
+    .tf-forms-card {
+      padding: 0;
+      border: 0;
+      background: none;
+    }
+    .tf-admin .tf-forms-table tbody tr,
+    .tf-admin .tf-forms-table tbody tr:is(:first-child, :last-child) {
+      column-gap: var(--tk-space-2);
+      margin-bottom: var(--tk-space-3);
+      padding: var(--tk-space-3);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+    }
+    .tf-admin .tf-forms-table :is(.tf-cell-form, .tf-cell-status, .tf-cell-actions) {
+      grid-area: auto / 1 / auto / -1;
+    }
+    .tf-admin .tf-form-actions .tf-btn {
+      min-height: 44px;
+    }
+  }
+
+  /* Menu « Plus » : en portail dans <body>, hors de .tf-admin (jetons posés sur :root). */
+  .tf-menu-positioner {
+    z-index: 50;
+  }
+  .tf-menu {
+    min-width: 13rem;
+    padding: var(--tk-space-1);
+    background: var(--popover);
+    color: var(--popover-foreground);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    font-size: var(--tk-xs);
+    outline: none;
+  }
+  .tf-menu-item {
+    display: flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0 var(--tk-space-3);
+    border-radius: var(--radius-sm);
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+  }
+  .tf-menu-item[data-highlighted] {
+    background: var(--accent-soft);
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+
+  /* Résultat d'un test d'envoi : pastille dans la cellule, pas un bandeau. */
+  .tf-test-result .tf-alert {
+    display: inline-block;
+    margin: 0;
+    padding: 0 var(--tk-space-2);
+    border-radius: var(--radius-chip);
+  }
+
+  /* Recherche (Données personnelles) : champ et bouton sur une ligne, empilés sous 390 px. */
+  .tf-search-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tk-space-2);
+    margin-bottom: var(--tk-space-3);
+  }
+  .tf-admin .tf-search-row .tf-input {
+    flex: 1 1 14rem;
+    width: auto;
+  }
+
+  /* Groupe de cases (portées d'une clé API) : vraie légende, cibles ≥ 24 px. */
+  .tf-checks {
+    border: 0;
+    padding: 0;
+    margin: 0 0 var(--tk-space-3);
+    min-width: 0;
+  }
+  .tf-admin .tf-checks legend {
+    float: none;
+    width: auto;
+    padding: 0;
+    margin: 0 0 var(--tk-space-1);
+    font-size: var(--tk-xs);
+    font-weight: 600;
+  }
+  .tf-checks label {
+    display: flex;
+    align-items: center;
+    gap: var(--tk-space-2);
+    min-height: 2rem;
+  }
+  .tf-checks input {
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    accent-color: var(--primary);
+  }
+
+  /* Jauges d'usage (Plan & usage) : la valeur est TOUJOURS écrite ; la barre n'en est que l'image
+     (aria-hidden). Proche de la limite : couleur d'erreur doublée d'un texte. */
+  .tf-gauges {
+    display: grid;
+    gap: var(--tk-space-3);
+  }
+  .tf-gauge-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--tk-space-1) var(--tk-space-3);
+    font-size: var(--tk-xs);
+    margin-bottom: var(--tk-space-1);
+  }
+  .tf-gauge-label {
+    font-weight: 600;
+  }
+  .tf-gauge-value {
+    font-variant-numeric: tabular-nums;
+    color: var(--muted-foreground);
+  }
+  .tf-gauge-alert {
+    color: var(--danger-text);
+    font-weight: 600;
+  }
+  .tf-gauge-bar {
+    height: 8px;
+    background: var(--muted);
+    border-radius: var(--radius-chip);
+    overflow: hidden;
+  }
+  .tf-gauge-bar > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--primary);
+  }
+  .tf-gauge-bar[data-high="true"] > span {
+    background: var(--danger);
+  }
+  .tf-plan-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tk-space-2);
+    margin: var(--tk-space-3) 0;
+  }
+
+  /* Mon compte : sections ancrées (#securite, #cles-api…) sous la barre haute collante. */
+  .tf-account-section {
+    scroll-margin-top: 5rem;
+    margin-bottom: var(--tk-space-5);
+  }
+  .tf-account-section > h2 {
+    font-size: 1.375rem;
+    margin: 0 0 var(--tk-space-2);
+  }
+  .tf-account-section > h2 + .tf-muted {
+    margin: 0 0 var(--tk-space-3);
+  }
+  .tf-account-section h3 {
+    font-size: 1.0625rem;
+    margin: 0 0 var(--tk-space-3);
+  }
+  .tf-account-section .tf-btn + h3 {
+    margin-top: var(--tk-space-4);
+  }
+  .tf-account-form {
+    max-width: 28rem;
+  }
+
+  /* Texte libre saisi par l'espace (notice d'information) : retours à la ligne conservés. */
+  .tf-pre-wrap {
+    white-space: pre-wrap;
+  }
+  /* Aperçu de la notice telle que vue sous le formulaire : encadré, filet d'action à gauche. */
+  .tf-notice-preview {
+    padding: var(--tk-space-3);
+    background: var(--secondary);
+    border-left: 3px solid var(--primary);
+    border-radius: var(--radius-sm);
+    font-size: var(--tk-xs);
+  }
+  .tf-notice-preview p {
+    margin: var(--tk-space-2) 0 0;
+  }
+
+  /* Analytique : chiffres clés au même poids que les indicateurs du tableau de bord (Fraunces 600). */
+  .tf-chiffre .tf-chiffre-valeur {
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  .tf-chiffre:first-child {
+    background: var(--secondary);
+  }
+
+  /* Connexion, inscription, invitation, compte : carte posée sur l'écru, marque en tête. */
+  .tf-login-card {
+    box-shadow: var(--shadow-md);
+  }
+  .tf-login-card-wide {
+    max-width: 35rem;
+  }
+  .tf-login-card-xwide {
+    max-width: 40rem;
+  }
+  .tf-login-card h1 {
+    font-size: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .tf-auth-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--tk-space-2);
+    margin: 0 0 var(--tk-space-4);
+    color: var(--primary);
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+  .tf-auth-brand span {
+    color: var(--foreground);
+  }
+  .tf-login-card .tf-btn[type="submit"] {
+    min-height: 44px;
+  }
+  .tf-login-card .tf-card-admin {
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  @media (max-width: 575.98px) {
+    .tf-login {
+      align-items: start;
+    }
+    .tf-login-card {
+      padding: var(--tk-space-4) var(--tk-space-3);
+    }
+  }
+}
