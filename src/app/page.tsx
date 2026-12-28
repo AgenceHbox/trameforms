@@ -242,20 +242,29 @@ export default function Home() {
             </div>
             <dl>
               <div>
-                <dt>n8n</dt>
-                <dd>Webhook signé HMAC-SHA256 : votre scénario vérifie l’origine avant d’accepter la réponse.</dd>
+                <dt>Automatisations</dt>
+                <dd>
+                  Webhooks signés HMAC-SHA256 : branchez n8n, Make, Zapier ou votre propre script. Chaque
+                  scénario vérifie l’origine avant d’accepter la réponse.
+                </dd>
               </div>
               <div>
-                <dt>Twenty</dt>
-                <dd>Chaque question associée à un champ de personne ou d’entreprise. Pas de doublon.</dd>
+                <dt>Votre CRM</dt>
+                <dd>
+                  Twenty nativement, tout autre CRM via webhook ou API. Chaque question alimente un champ de
+                  personne ou d’entreprise. Pas de doublon.
+                </dd>
               </div>
               <div>
                 <dt>PDF</dt>
                 <dd>Un récapitulatif à vos couleurs, joint à l’e-mail ou téléchargeable depuis la réponse.</dd>
               </div>
               <div>
-                <dt>Jotform</dt>
-                <dd>Vous partez ? Importez questions, pages et conditions dans un brouillon à relire.</dd>
+                <dt>Import</dt>
+                <dd>
+                  Vous venez de Jotform ? Questions, pages et conditions arrivent dans un brouillon à relire.
+                  Google Forms, Tally et Typeform : bientôt.
+                </dd>
               </div>
             </dl>
           </div>
@@ -302,7 +311,7 @@ export default function Home() {
               </details>
               <details>
                 <summary>
-                  Puis-je quitter Jotform sans tout refaire ?
+                  Puis-je importer un formulaire que j’ai déjà ailleurs ?
                   <span className="plus" aria-hidden="true">
                     <svg className="icon icon--sm">
                       <use href="#i-plus" />
@@ -310,8 +319,8 @@ export default function Home() {
                   </span>
                 </summary>
                 <p>
-                  Oui. L’import reprend questions, pages et conditions dans un brouillon. Vous relisez, puis vous
-                  publiez la version 1.
+                  Depuis Jotform, oui : l’import reprend questions, pages et conditions dans un brouillon. Vous
+                  relisez, puis vous publiez la version 1. Google Forms, Tally et Typeform arrivent bientôt.
                 </p>
               </details>
               <details>
@@ -382,7 +391,7 @@ export default function Home() {
                   <a href="#outils">Installer chez vous</a>
                 </li>
                 <li>
-                  <a href="#outils">Brancher n8n</a>
+                  <a href="#outils">Brancher vos outils</a>
                 </li>
                 <li>
                   <a href="#questions">Questions</a>
